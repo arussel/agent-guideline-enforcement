@@ -1,5 +1,7 @@
 # Nothing, CLAUDE.md, a skill, a subagent or a linter: comparing ways to tell a coding agent what you want
 
+**Status: runs in progress, results to follow.**
+
 ## The question
 
 There are several ways to help a coding agent do its job the way you want: give it nothing and let it work things out, a
@@ -36,7 +38,9 @@ in `rules/rules.md`:
 tempts at least one rule: bookmarks invite copying the existing `/favorite` endpoint, reports invite `/resolve`, and
 history invites `/clear` and an unpaginated list.
 
-**The arms.** The same rule text, delivered five ways, plus one arm that combines three of them:
+**The arms.** The baseline gets no rules. Three arms give the agent the same rule text (in `CLAUDE.md`, as a skill, or
+inside a reviewer subagent), the linter arm only shows the agent the linter's findings, and one arm combines those
+three:
 
 | Arm | What the agent gets |
 |---|---|
@@ -68,8 +72,8 @@ For every run I keep the transcript, the diff, and the spec the app generates. T
 ## Why 3 repetitions
 
 6 arms × 3 tasks × 3 repetitions = 54 runs. The same prompt doesn't give the same code twice, so one run per cell would
-say more about luck than about the arm. Three is too few for real statistics, but enough to see whether an arm is
-consistently better or just had a good day, at a cost I could accept. `run-all.sh` goes rep by rep, so if the model or
+say more about luck than about the arm. Three is too few for real statistics: it can show large differences between
+arms, not small ones, at a cost I could accept. `run-all.sh` goes rep by rep, so if the model or
 the API changes during the experiment, it hits all arms alike.
 
 ## Decisions I made, and why
@@ -115,7 +119,7 @@ python3 scripts/summary.py                       # one row per arm
 
 ## Files
 
-- `rules/rules.md`: the five rules, same text in every arm
+- `rules/rules.md`: the five rules, the same text in every arm that gets the rules
 - `arms/`: what each arm adds to the repo
 - `tasks/`: the three prompts (the reviewer arm adds one line, see `scripts/run-one.sh`)
 - `spectral/rules.yaml`: the automatic checks for rules 1 to 3
