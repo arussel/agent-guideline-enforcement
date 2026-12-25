@@ -1,0 +1,28 @@
+# Deterministic checks for rules 1-3. Rules 4 and 5 are scored by hand (see SCORING.md).
+rules:
+  r1-snake-case-properties:
+    description: "Rule 1: JSON property names must be snake_case"
+    message: "Rule 1: property '{{property}}' is not snake_case"
+    severity: error
+    given: "$.components.schemas..properties[*]~"
+    then:
+      function: casing
+      functionOptions:
+        type: snake
+  r2-kebab-case-paths:
+    description: "Rule 2: lowercase kebab-case path segments, snake_case path parameters"
+    message: "Rule 2: path '{{property}}' is not kebab-case with snake_case parameters"
+    severity: error
+    given: "$.paths[*]~"
+    then:
+      function: pattern
+      functionOptions:
+        match: "^(/([a-z0-9]+(-[a-z0-9]+)*|\\{[a-z0-9]+(_[a-z0-9]+)*\\}))+$"
+  r3-problem-json:
+    description: "Rule 3: 4xx/5xx responses must use application/problem+json"
+    message: "Rule 3: error response does not declare application/problem+json"
+    severity: error
+    given: "$.paths[*][*].responses[?(@property.match(/^[45]/))].content"
+    then:
+      field: "application/problem+json"
+      function: truthy

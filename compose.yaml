@@ -1,0 +1,13 @@
+services:
+  exp:
+    build: .
+    volumes:
+      - .:/work              # only this repo is visible to the agent
+      - home:/home/runner    # keeps sbt/coursier caches and Claude login between restarts
+    env_file:
+      - path: .env           # ANTHROPIC_API_KEY=... (optional if you log in instead)
+        required: false
+    stdin_open: true
+    tty: true
+volumes:
+  home:

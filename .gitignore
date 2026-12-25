@@ -1,0 +1,7 @@
+upstream/
+runs/
+.claude-clean/
+blind/
+.env
+.idea
+results/*

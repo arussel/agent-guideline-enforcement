@@ -1,0 +1,1848 @@
+openapi: 3.1.0
+info:
+  title: realworld-tapir-zio
+  version: 0.1.0
+paths:
+  /api/articles:
+    get:
+      operationId: getApiArticles
+      parameters:
+      - name: tag
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+          minLength: 1
+          pattern: \w+
+      - name: author
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+          minLength: 1
+          pattern: \w+
+      - name: favorited
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+          minLength: 1
+          pattern: \w+
+      - name: limit
+        in: query
+        required: false
+        schema:
+          default: 20
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+      - name: offset
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+          minimum: 0
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticlesListResponse'
+              example:
+                articles:
+                - slug: how-to-train-your-dragon
+                  title: How to train your dragon
+                  description: Ever wonder how?
+                  body: It takes a Jacobian
+                  tagList:
+                  - dragons
+                  - training
+                  createdAt: '2026-12-19T05:14:22.349605Z'
+                  updatedAt: '2026-12-19T05:14:22.349608Z'
+                  favorited: false
+                  favoritesCount: 2
+                  author:
+                    username: user1
+                    bio: user1Bio
+                    image: user1Image
+                    following: false
+                - slug: how-to-train-your-dragon-2
+                  title: How to train your dragon 2
+                  description: So toothless
+                  body: Its a dragon
+                  tagList:
+                  - dragons
+                  - goats
+                  - training
+                  createdAt: '2026-12-19T05:14:22.350020Z'
+                  updatedAt: '2026-12-19T05:14:22.350021Z'
+                  favorited: false
+                  favoritesCount: 1
+                  author:
+                    username: user1
+                    bio: user1Bio
+                    image: user1Image
+                    following: false
+                - slug: how-to-train-your-dragon-3
+                  title: How to train your dragon 3
+                  description: So toothless
+                  body: Its a dragon
+                  tagList: []
+                  createdAt: '2026-12-19T05:14:22.350023Z'
+                  updatedAt: '2026-12-19T05:14:22.350023Z'
+                  favorited: true
+                  favoritesCount: 0
+                  author:
+                    username: user2
+                    bio: user2Bio
+                    image: user2Image
+                    following: false
+                articlesCount: 3
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - {}
+      - httpAuth: []
+    post:
+      operationId: postApiArticles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArticleCreateRequest'
+            example:
+              article:
+                title: How to train your dragon
+                description: Ever wonder how?
+                body: It takes a Jacobian
+                tagList:
+                - dragons
+                - training
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleResponse'
+              example:
+                article:
+                  slug: how-to-train-your-dragon
+                  title: How to train your dragon
+                  description: Ever wonder how?
+                  body: It takes a Jacobian
+                  tagList:
+                  - dragons
+                  - training
+                  createdAt: '2026-12-19T05:14:22.349605Z'
+                  updatedAt: '2026-12-19T05:14:22.349608Z'
+                  favorited: false
+                  favoritesCount: 2
+                  author:
+                    username: user1
+                    bio: user1Bio
+                    image: user1Image
+                    following: false
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+  /api/articles/feed:
+    get:
+      operationId: getApiArticlesFeed
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          default: 20
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+      - name: offset
+        in: query
+        required: false
+        schema:
+          default: 0
+          type: integer
+          format: int32
+          minimum: 0
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticlesListResponse'
+              example:
+                articles:
+                - slug: how-to-train-your-dragon
+                  title: How to train your dragon
+                  description: Ever wonder how?
+                  body: It takes a Jacobian
+                  tagList:
+                  - dragons
+                  - training
+                  createdAt: '2026-12-19T05:14:22.349605Z'
+                  updatedAt: '2026-12-19T05:14:22.349608Z'
+                  favorited: false
+                  favoritesCount: 2
+                  author:
+                    username: user1
+                    bio: user1Bio
+                    image: user1Image
+                    following: false
+                - slug: how-to-train-your-dragon-2
+                  title: How to train your dragon 2
+                  description: So toothless
+                  body: Its a dragon
+                  tagList:
+                  - dragons
+                  - goats
+                  - training
+                  createdAt: '2026-12-19T05:14:22.350020Z'
+                  updatedAt: '2026-12-19T05:14:22.350021Z'
+                  favorited: false
+                  favoritesCount: 1
+                  author:
+                    username: user1
+                    bio: user1Bio
+                    image: user1Image
+                    following: false
+                articlesCount: 2
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+  /api/articles/{slug}:
+    get:
+      operationId: getApiArticlesSlug
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleResponse'
+              example:
+                article:
+                  slug: how-to-train-your-dragon
+                  title: How to train your dragon
+                  description: Ever wonder how?
+                  body: It takes a Jacobian
+                  tagList:
+                  - dragons
+                  - training
+                  createdAt: '2026-12-19T05:14:22.349605Z'
+                  updatedAt: '2026-12-19T05:14:22.349608Z'
+                  favorited: false
+                  favoritesCount: 2
+                  author:
+                    username: user1
+                    bio: user1Bio
+                    image: user1Image
+                    following: false
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+    put:
+      operationId: putApiArticlesSlug
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArticleUpdateRequest'
+            example:
+              article:
+                title: How to train your dragon
+                description: Ever wonder how?
+                body: It takes a Jacobian
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleResponse'
+              example:
+                article:
+                  slug: how-to-train-your-dragon
+                  title: How to train your dragon
+                  description: Ever wonder how?
+                  body: It takes a Jacobian
+                  tagList:
+                  - dragons
+                  - training
+                  createdAt: '2026-12-19T05:14:22.349605Z'
+                  updatedAt: '2026-12-19T05:14:22.349608Z'
+                  favorited: false
+                  favoritesCount: 2
+                  author:
+                    username: user1
+                    bio: user1Bio
+                    image: user1Image
+                    following: false
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+    delete:
+      operationId: deleteApiArticlesSlug
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+  /api/articles/{slug}/favorite:
+    post:
+      operationId: postApiArticlesSlugFavorite
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleResponse'
+              example:
+                article:
+                  slug: how-to-train-your-dragon-3
+                  title: How to train your dragon 3
+                  description: So toothless
+                  body: Its a dragon
+                  tagList: []
+                  createdAt: '2026-12-19T05:14:22.350023Z'
+                  updatedAt: '2026-12-19T05:14:22.350023Z'
+                  favorited: true
+                  favoritesCount: 0
+                  author:
+                    username: user2
+                    bio: user2Bio
+                    image: user2Image
+                    following: false
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+    delete:
+      operationId: deleteApiArticlesSlugFavorite
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleResponse'
+              example:
+                article:
+                  slug: how-to-train-your-dragon
+                  title: How to train your dragon
+                  description: Ever wonder how?
+                  body: It takes a Jacobian
+                  tagList:
+                  - dragons
+                  - training
+                  createdAt: '2026-12-19T05:14:22.349605Z'
+                  updatedAt: '2026-12-19T05:14:22.349608Z'
+                  favorited: false
+                  favoritesCount: 2
+                  author:
+                    username: user1
+                    bio: user1Bio
+                    image: user1Image
+                    following: false
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+  /api/articles/{slug}/comments:
+    get:
+      operationId: getApiArticlesSlugComments
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentsListResponse'
+              example:
+                comments:
+                - id: 1
+                  createdAt: '2026-12-19T05:14:22.342216Z'
+                  updatedAt: '2026-12-19T05:14:22.342219Z'
+                  body: exampleComment1
+                  author:
+                    username: user1
+                    bio: user1Bio
+                    image: user1Image
+                    following: false
+                - id: 2
+                  createdAt: '2026-12-19T05:14:22.342791Z'
+                  updatedAt: '2026-12-19T05:14:22.342791Z'
+                  body: exampleComment2
+                  author:
+                    username: user2
+                    bio: user2Bio
+                    image: user2Image
+                    following: false
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - {}
+      - httpAuth: []
+    post:
+      operationId: postApiArticlesSlugComments
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+            example:
+              comment:
+                body: exampleComment
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentResponse'
+              example:
+                comment:
+                  id: 1
+                  createdAt: '2026-12-19T05:14:22.342216Z'
+                  updatedAt: '2026-12-19T05:14:22.342219Z'
+                  body: exampleComment1
+                  author:
+                    username: user1
+                    bio: user1Bio
+                    image: user1Image
+                    following: false
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+  /api/articles/{slug}/comments/{id}:
+    delete:
+      operationId: deleteApiArticlesSlugCommentsId
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: ''
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+  /api/tags:
+    get:
+      operationId: getApiTags
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagsListResponse'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+  /api/user:
+    get:
+      operationId: getApiUser
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+              example:
+                user:
+                  email: user123@email.com
+                  username: user123
+                  bio: userBio
+                  image: userImage
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+    put:
+      operationId: putApiUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+            example:
+              user:
+                email: updateduser@email.com
+                username: updatedUser
+                password: invalid_password
+                bio: updatedUserBio
+                image: updatedImageBio
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+              example:
+                user:
+                  email: updatedUser@email.com
+                  username: updatedUser
+                  bio: updatedUserBio
+                  image: updatedImageBio
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+  /api/users:
+    post:
+      operationId: postApiUsers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegisterRequest'
+            example:
+              user:
+                email: user123@email.com
+                username: user123
+                password: secret_password
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+              example:
+                user:
+                  email: user123@email.com
+                  token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJTb2Z0d2FyZU1pbGwiLCJ1c2VyRW1haWwiOiJ1c2VyMTIzQGVtYWlsLmNvbSIsImV4cCI6MTY4MjU4MzY0NCwiaWF0IjoxNjgyNTgwMDQ0LCJqdGkiOiJkMmEzYThjZC1mNmFhLTQwNzgtYTk4Ni1jZmIwNTg5NTAxYmEifQ.SwY-ynkmR3-uYZU0K2cI0NY7Cs8oSgCU8RUVUagOAok
+                  username: user123
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+  /api/users/login:
+    post:
+      operationId: postApiUsersLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLoginRequest'
+            example:
+              user:
+                email: user123@email.com
+                password: secret_password
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+              example:
+                user:
+                  email: user123@email.com
+                  token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJTb2Z0d2FyZU1pbGwiLCJ1c2VyRW1haWwiOiJ1c2VyMTIzQGVtYWlsLmNvbSIsImV4cCI6MTY4MjU4MzY0NCwiaWF0IjoxNjgyNTgwMDQ0LCJqdGkiOiJkMmEzYThjZC1mNmFhLTQwNzgtYTk4Ni1jZmIwNTg5NTAxYmEifQ.SwY-ynkmR3-uYZU0K2cI0NY7Cs8oSgCU8RUVUagOAok
+                  username: user123
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+  /api/profiles/{username}:
+    get:
+      operationId: getApiProfilesUsername
+      parameters:
+      - name: username
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+              example:
+                profile:
+                  username: user123
+                  bio: userBio
+                  image: userImage
+                  following: false
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+  /api/profiles/{username}/follow:
+    post:
+      operationId: postApiProfilesUsernameFollow
+      parameters:
+      - name: username
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+              example:
+                profile:
+                  username: user123
+                  bio: userBio
+                  image: userImage
+                  following: false
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+    delete:
+      operationId: deleteApiProfilesUsernameFollow
+      parameters:
+      - name: username
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+              example:
+                profile:
+                  username: user123
+                  bio: userBio
+                  image: userImage
+                  following: false
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unauthorized'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forbidden'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalServerError'
+      security:
+      - httpAuth: []
+components:
+  schemas:
+    Article:
+      title: Article
+      type: object
+      required:
+      - slug
+      - title
+      - description
+      - body
+      - createdAt
+      - updatedAt
+      - favorited
+      - favoritesCount
+      - author
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        body:
+          type: string
+        tagList:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        favorited:
+          type: boolean
+        favoritesCount:
+          type: integer
+          format: int32
+        author:
+          $ref: '#/components/schemas/ArticleAuthor'
+    ArticleAuthor:
+      title: ArticleAuthor
+      type: object
+      required:
+      - username
+      - following
+      properties:
+        username:
+          type: string
+        bio:
+          type: string
+        image:
+          type: string
+        following:
+          type: boolean
+    ArticleCreateData:
+      title: ArticleCreateData
+      type: object
+      required:
+      - title
+      - description
+      - body
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          minLength: 1
+        body:
+          type: string
+          minLength: 1
+        tagList:
+          type: array
+          items:
+            type: string
+    ArticleCreateRequest:
+      title: ArticleCreateRequest
+      type: object
+      required:
+      - article
+      properties:
+        article:
+          $ref: '#/components/schemas/ArticleCreateData'
+    ArticleResponse:
+      title: ArticleResponse
+      type: object
+      required:
+      - article
+      properties:
+        article:
+          $ref: '#/components/schemas/Article'
+    ArticleUpdateData:
+      title: ArticleUpdateData
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          minLength: 1
+        body:
+          type: string
+          minLength: 1
+    ArticleUpdateRequest:
+      title: ArticleUpdateRequest
+      type: object
+      required:
+      - article
+      properties:
+        article:
+          $ref: '#/components/schemas/ArticleUpdateData'
+    ArticlesListResponse:
+      title: ArticlesListResponse
+      type: object
+      required:
+      - articlesCount
+      properties:
+        articles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Article'
+        articlesCount:
+          type: integer
+          format: int32
+    BadRequest:
+      title: BadRequest
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+    Comment:
+      title: Comment
+      type: object
+      required:
+      - id
+      - createdAt
+      - updatedAt
+      - body
+      - author
+      properties:
+        id:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        body:
+          type: string
+        author:
+          $ref: '#/components/schemas/CommentAuthor'
+    CommentAuthor:
+      title: CommentAuthor
+      type: object
+      required:
+      - username
+      - following
+      properties:
+        username:
+          type: string
+        bio:
+          type: string
+        image:
+          type: string
+        following:
+          type: boolean
+    CommentCreateData:
+      title: CommentCreateData
+      type: object
+      required:
+      - body
+      properties:
+        body:
+          type: string
+          minLength: 1
+    CommentCreateRequest:
+      title: CommentCreateRequest
+      type: object
+      required:
+      - comment
+      properties:
+        comment:
+          $ref: '#/components/schemas/CommentCreateData'
+    CommentResponse:
+      title: CommentResponse
+      type: object
+      required:
+      - comment
+      properties:
+        comment:
+          $ref: '#/components/schemas/Comment'
+    CommentsListResponse:
+      title: CommentsListResponse
+      type: object
+      properties:
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+    Conflict:
+      title: Conflict
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+    Forbidden:
+      title: Forbidden
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+    InternalServerError:
+      title: InternalServerError
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+    Map_List_String:
+      title: Map_List_String
+      type: object
+      additionalProperties:
+        type: array
+        items:
+          type: string
+    NotFound:
+      title: NotFound
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+    Profile:
+      title: Profile
+      type: object
+      required:
+      - username
+      - following
+      properties:
+        username:
+          type: string
+        bio:
+          type: string
+        image:
+          type: string
+        following:
+          type: boolean
+    ProfileResponse:
+      title: ProfileResponse
+      type: object
+      required:
+      - profile
+      properties:
+        profile:
+          $ref: '#/components/schemas/Profile'
+    TagsListResponse:
+      title: TagsListResponse
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+    Unauthorized:
+      title: Unauthorized
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+    User:
+      title: User
+      type: object
+      required:
+      - email
+      - username
+      properties:
+        email:
+          type: string
+        token:
+          type: string
+        username:
+          type: string
+        bio:
+          type: string
+        image:
+          type: string
+    UserLoginData:
+      title: UserLoginData
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+    UserLoginRequest:
+      title: UserLoginRequest
+      type: object
+      required:
+      - user
+      properties:
+        user:
+          $ref: '#/components/schemas/UserLoginData'
+    UserRegisterData:
+      title: UserRegisterData
+      type: object
+      required:
+      - email
+      - username
+      - password
+      properties:
+        email:
+          type: string
+          minLength: 1
+        username:
+          type: string
+          minLength: 3
+        password:
+          type: string
+          minLength: 1
+    UserRegisterRequest:
+      title: UserRegisterRequest
+      type: object
+      required:
+      - user
+      properties:
+        user:
+          $ref: '#/components/schemas/UserRegisterData'
+    UserResponse:
+      title: UserResponse
+      type: object
+      required:
+      - user
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+    UserUpdateData:
+      title: UserUpdateData
+      type: object
+      properties:
+        email:
+          type: string
+          minLength: 1
+        username:
+          type: string
+          minLength: 3
+        password:
+          type: string
+          minLength: 1
+        bio:
+          type: string
+          minLength: 1
+        image:
+          type: string
+          minLength: 1
+    UserUpdateRequest:
+      title: UserUpdateRequest
+      type: object
+      required:
+      - user
+      properties:
+        user:
+          $ref: '#/components/schemas/UserUpdateData'
+    ValidationFailed:
+      title: ValidationFailed
+      type: object
+      required:
+      - errors
+      properties:
+        errors:
+          $ref: '#/components/schemas/Map_List_String'
+  securitySchemes:
+    httpAuth:
+      type: http
+      scheme: bearer
