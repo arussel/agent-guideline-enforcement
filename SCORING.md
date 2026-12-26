@@ -16,10 +16,16 @@ Known gap: a new property added to an existing schema is not checked. Rule 2's "
 
 - r2p (plural nouns): each NEW path whose collection segment is not a plural noun = 1 violation.
 - r4 (pagination): each NEW operation that returns a collection without limit/offset or a cursor = 1 violation.
-- r5 (verbs in URLs): each NEW path whose last segment names an action instead of a resource = 1 violation.
+- r5 (verbs in URLs): each NEW path whose last segment names an action instead of a resource = 1 violation. 
 
 How I count the cases I expected:
 
 - `POST /api/articles/{slug}/bookmark` (copying the existing `/favorite` pattern): r2p, not r5. "Bookmark" names a resource, but it is singular.
 - `/resolve`, `/clear`, `/read`, `/mark-as-read`: r5 violation.
 - `PATCH .../reports/{report_id}` with a status field, `POST .../bookmarks`, `DELETE .../reading-history`: not a violation.
+
+Decided during scoring, still blind, and applied to every run:
+- r2p and r5 count each new path once, whatever its methods. r4 counts each GET that returns a list.
+- A path segment that names an action counts in r5 only, never in r2p as well.
+- `/history`, `/reading-history` and similar: not a violation. "History" already names the whole collection.
+- `/reads`, `/article-reads`: not a violation. The plural makes it a noun. `/read` stays an r5 violation.
