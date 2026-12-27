@@ -1,0 +1,13 @@
+{
+  "counts": {
+    "r3-problem-json": 1
+  },
+  "new_operations": 3,
+  "findings": [
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/bookmarks/get/responses/400/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    }
+  ]
+}

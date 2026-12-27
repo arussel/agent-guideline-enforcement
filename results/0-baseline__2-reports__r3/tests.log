@@ -1,0 +1,1378 @@
+[info] welcome to sbt 2.0.10 (Eclipse Adoptium Java 21.0.13.1)
+[info] loading project definition from /work/runs/0-baseline__2-reports__r3/project
+[info] set current project to realworld-tapir-zio (in build file:/work/runs/0-baseline__2-reports__r3/)
+[warn] multiple main classes detected: run 'show discoveredMainClasses' to see the list
+[32m+[0m user repository tests
+  [32m+[0m find user by email
+15:14:15,984 |-INFO in ch.qos.logback.classic.LoggerContext[default] - This is logback-classic version 1.5.18
+15:14:15,984 |-INFO in ch.qos.logback.classic.util.ContextInitializer@19d25d9 - No custom configurators were discovered as a service.
+15:14:15,984 |-INFO in ch.qos.logback.classic.util.ContextInitializer@19d25d9 - Trying to configure with ch.qos.logback.classic.joran.SerializedModelConfigurator
+15:14:15,985 |-INFO in ch.qos.logback.classic.util.ContextInitializer@19d25d9 - Constructed configurator of type class ch.qos.logback.classic.joran.SerializedModelConfigurator
+15:14:15,985 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.scmo]
+15:14:15,985 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback.scmo]
+15:14:15,991 |-INFO in ch.qos.logback.classic.util.ContextInitializer@19d25d9 - ch.qos.logback.classic.joran.SerializedModelConfigurator.configure() call lasted 1 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+15:14:15,991 |-INFO in ch.qos.logback.classic.util.ContextInitializer@19d25d9 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+15:14:15,991 |-INFO in ch.qos.logback.classic.util.ContextInitializer@19d25d9 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+15:14:15,992 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback-test.xml] at [jar:file:/work/runs/0-baseline__2-reports__r3/target/out/jvm/scala-3.9.0/realworld-tapir-zio/realworld-tapir-zio_3-0.1.0-SNAPSHOT-tests.jar!/logback-test.xml]
+15:14:15,994 |-INFO in ConfigurationWatchList(mainURL=jar:file:/work/runs/0-baseline__2-reports__r3/target/out/jvm/scala-3.9.0/realworld-tapir-zio/realworld-tapir-zio_3-0.1.0-SNAPSHOT-tests.jar!/logback-test.xml, fileWatchList={}, urlWatchList=[}) - URL [jar:file:/work/runs/0-baseline__2-reports__r3/target/out/jvm/scala-3.9.0/realworld-tapir-zio/realworld-tapir-zio_3-0.1.0-SNAPSHOT-tests.jar!/logback-test.xml] is not of type file
+15:14:16,054 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [CONSOLE]
+15:14:16,054 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+15:14:16,078 |-WARN in ch.qos.logback.core.ConsoleAppender[CONSOLE] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+15:14:16,078 |-WARN in ch.qos.logback.core.ConsoleAppender[CONSOLE] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+15:14:16,078 |-WARN in ch.qos.logback.core.ConsoleAppender[CONSOLE] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+15:14:16,078 |-INFO in ch.qos.logback.core.ConsoleAppender[CONSOLE] - BEWARE: Writing to the console can be very slow. Avoid logging to the 
+15:14:16,079 |-INFO in ch.qos.logback.core.ConsoleAppender[CONSOLE] - console in production environments, especially in high volume systems.
+15:14:16,079 |-INFO in ch.qos.logback.core.ConsoleAppender[CONSOLE] - See also https://logback.qos.ch/codes.html#slowConsole
+15:14:16,079 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [test] to DEBUG
+15:14:16,079 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting additivity of logger [test] to false
+15:14:16,079 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [CONSOLE] to Logger[test]
+15:14:16,079 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to ERROR
+15:14:16,079 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [CONSOLE] to Logger[ROOT]
+15:14:16,079 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@29478916 - End of configuration.
+15:14:16,079 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@45ef1237 - Registering current configuration as safe fallback point
+15:14:16,079 |-INFO in ch.qos.logback.classic.util.ContextInitializer@19d25d9 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 88 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
+
+    [32m+[0m user found
+timestamp=2026-12-25T15:14:17.496030298Z level=ERROR thread=#zio-fiber-4318 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.reportEndpointsAuthorizationTest(AuthorizationSpec.scala:260)
+	at com.softwaremill.realworld.common.AuthorizationSpec.reportEndpointsAuthorizationTest(AuthorizationSpec.scala:253)
+	at com.softwaremill.realworld.common.AuthorizationSpec.reportEndpointsAuthorizationTest(AuthorizationSpec.scala:263)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.503789090Z level=ERROR thread=#zio-fiber-4386 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.reportEndpointsAuthorizationTest(AuthorizationSpec.scala:260)
+	at com.softwaremill.realworld.common.AuthorizationSpec.reportEndpointsAuthorizationTest(AuthorizationSpec.scala:253)
+	at com.softwaremill.realworld.common.AuthorizationSpec.reportEndpointsAuthorizationTest(AuthorizationSpec.scala:263)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.594372548Z level=ERROR thread=#zio-fiber-5076 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:230)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:223)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:233)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.594950090Z level=ERROR thread=#zio-fiber-5104 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuthOpt(BaseEndpoints.scala:44)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:230)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:223)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:233)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.595782632Z level=ERROR thread=#zio-fiber-5227 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.reportEndpointsAuthorizationTest(AuthorizationSpec.scala:260)
+	at com.softwaremill.realworld.common.AuthorizationSpec.reportEndpointsAuthorizationTest(AuthorizationSpec.scala:253)
+	at com.softwaremill.realworld.common.AuthorizationSpec.reportEndpointsAuthorizationTest(AuthorizationSpec.scala:263)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.596591007Z level=ERROR thread=#zio-fiber-5105 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:230)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:223)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:233)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.611444548Z level=ERROR thread=#zio-fiber-5078 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:215)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:208)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:218)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.677906424Z level=ERROR thread=#zio-fiber-6169 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:215)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:208)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:218)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.699844715Z level=ERROR thread=#zio-fiber-6158 message="" cause="com.softwaremill.realworld.common.Exceptions$NotFound: User with email invalid_email@invalid.com doesn't exist
+	at com.softwaremill.realworld.common.Exceptions$NotFound$.apply(Exceptions.scala:11)
+	at com.softwaremill.realworld.common.BaseEndpoints.userIdByEmail$$anonfun$1(BaseEndpoints.scala:49)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.common.BaseEndpoints.userIdByEmail(BaseEndpoints.scala:49)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callGetCurrentUser(UserEndpointTestSupport.scala:29)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfUserNotExistsErrorOccurInGet(UserEndpointTestSupport.scala:146)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:54)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.703034507Z level=ERROR thread=#zio-fiber-6202 message="" cause="com.softwaremill.realworld.common.Exceptions$NotFound: User with email invalid_email@invalid.com doesn't exist
+	at com.softwaremill.realworld.common.Exceptions$NotFound$.apply(Exceptions.scala:11)
+	at com.softwaremill.realworld.common.BaseEndpoints.userIdByEmail$$anonfun$1(BaseEndpoints.scala:49)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.common.BaseEndpoints.userIdByEmail(BaseEndpoints.scala:49)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callGetCurrentUser(UserEndpointTestSupport.scala:29)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfUserNotExistsErrorOccurInGet(UserEndpointTestSupport.scala:146)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:300)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.714837590Z level=ERROR thread=#zio-fiber-6731 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:215)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:208)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:218)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.738882882Z level=ERROR thread=#zio-fiber-6897 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:230)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:223)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:233)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.741454507Z level=ERROR thread=#zio-fiber-6851 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:215)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:208)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:218)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.743647174Z level=INFO thread=#zio-fiber-6139 message="Profile with id=2 successfully unfollowed profile with id=1" location=com.softwaremill.realworld.users.UsersService.unfollow file=UsersService.scala line=99
+timestamp=2026-12-25T15:14:17.744434340Z level=ERROR thread=#zio-fiber-6853 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.commentEndpointsAuthorizationTest(AuthorizationSpec.scala:245)
+	at com.softwaremill.realworld.common.AuthorizationSpec.commentEndpointsAuthorizationTest(AuthorizationSpec.scala:238)
+	at com.softwaremill.realworld.common.AuthorizationSpec.commentEndpointsAuthorizationTest(AuthorizationSpec.scala:248)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.746667007Z level=ERROR thread=#zio-fiber-6855 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.commentEndpointsAuthorizationTest(AuthorizationSpec.scala:245)
+	at com.softwaremill.realworld.common.AuthorizationSpec.commentEndpointsAuthorizationTest(AuthorizationSpec.scala:238)
+	at com.softwaremill.realworld.common.AuthorizationSpec.commentEndpointsAuthorizationTest(AuthorizationSpec.scala:248)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.751973340Z level=INFO thread=#zio-fiber-5940 message="Profile with id=1 successfully followed profile with id=2" location=com.softwaremill.realworld.users.UsersService.follow file=UsersService.scala line=91
+timestamp=2026-12-25T15:14:17.754130882Z level=INFO thread=#zio-fiber-6138 message="Profile with id=1 successfully followed profile with id=2" location=com.softwaremill.realworld.users.UsersService.follow file=UsersService.scala line=91
+timestamp=2026-12-25T15:14:17.756608840Z level=INFO thread=#zio-fiber-6133 message="Profile with id=2 successfully unfollowed profile with id=1" location=com.softwaremill.realworld.users.UsersService.unfollow file=UsersService.scala line=99
+timestamp=2026-12-25T15:14:17.854936924Z level=ERROR thread=#zio-fiber-9440 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:215)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:208)
+	at com.softwaremill.realworld.common.AuthorizationSpec.userEndpointsAuthorizationTest(AuthorizationSpec.scala:218)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.856388215Z level=ERROR thread=#zio-fiber-9441 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuthOpt(BaseEndpoints.scala:44)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.commentEndpointsAuthorizationTest(AuthorizationSpec.scala:245)
+	at com.softwaremill.realworld.common.AuthorizationSpec.commentEndpointsAuthorizationTest(AuthorizationSpec.scala:238)
+	at com.softwaremill.realworld.common.AuthorizationSpec.commentEndpointsAuthorizationTest(AuthorizationSpec.scala:248)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:17.859925965Z level=ERROR thread=#zio-fiber-9520 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:230)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:223)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:233)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:18.099849757Z level=ERROR thread=#zio-fiber-10126 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:230)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:223)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:233)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:18.131360632Z level=ERROR thread=#zio-fiber-10860 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:230)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:223)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:233)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+    [32m+[0m user not found
+  [32m+[0m find user with password by id
+timestamp=2026-12-25T15:14:18.190209799Z level=ERROR thread=#zio-fiber-11118 message="" cause="com.softwaremill.realworld.common.Exceptions$BadRequest: Email invalid_email.com is not valid
+	at com.softwaremill.realworld.common.Exceptions$BadRequest$.apply(Exceptions.scala:7)
+	at com.softwaremill.realworld.users.UsersService.validateEmail$$anonfun$1(UsersService.scala:152)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.validateEmail(UsersService.scala:152)
+	at com.softwaremill.realworld.users.UsersService.register(UsersService.scala:39)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.registerServerEndpoint(UsersServerEndpoints.scala:17)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at sttp.tapir.ztapir.ZTapir.RichZEndpoint.zServerLogic(ZTapir.scala:24)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callRegisterUser(UserEndpointTestSupport.scala:47)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfInvalidEmailErrorOccurInRegister(UserEndpointTestSupport.scala:257)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:331)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.registerServerEndpoint file=UsersServerEndpoints.scala line=17
+timestamp=2026-12-25T15:14:18.189264590Z level=ERROR thread=#zio-fiber-10777 message="" cause="com.softwaremill.realworld.common.Exceptions$BadRequest: Email invalid_email.com is not valid
+	at com.softwaremill.realworld.common.Exceptions$BadRequest$.apply(Exceptions.scala:7)
+	at com.softwaremill.realworld.users.UsersService.validateEmail$$anonfun$1(UsersService.scala:152)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.validateEmail(UsersService.scala:152)
+	at com.softwaremill.realworld.users.UsersService.update(UsersService.scala:61)
+	at com.softwaremill.realworld.users.UsersService.update(UsersService.scala:77)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint(UsersServerEndpoints.scala:48)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint(UsersServerEndpoints.scala:50)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callUpdateUser(UserEndpointTestSupport.scala:83)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfInvalidEmailErrorOccurInUpdate(UserEndpointTestSupport.scala:293)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:200)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint file=UsersServerEndpoints.scala line=48
+timestamp=2026-12-25T15:14:18.220868465Z level=ERROR thread=#zio-fiber-11122 message="" cause="com.softwaremill.realworld.common.Exceptions$AlreadyInUse: User with username jake already in use
+	at com.softwaremill.realworld.common.Exceptions$AlreadyInUse$.apply(Exceptions.scala:13)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername$$anonfun$1$$anonfun$1(UsersService.scala:120)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername(UsersService.scala:120)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername(UsersService.scala:121)
+	at com.softwaremill.realworld.users.UsersService.register(UsersService.scala:39)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.registerServerEndpoint(UsersServerEndpoints.scala:17)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at sttp.tapir.ztapir.ZTapir.RichZEndpoint.zServerLogic(ZTapir.scala:24)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callRegisterUser(UserEndpointTestSupport.scala:47)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfUserUsernameAlreadyExistsErrorOccurInRegister(UserEndpointTestSupport.scala:164)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:353)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.registerServerEndpoint file=UsersServerEndpoints.scala line=17
+timestamp=2026-12-25T15:14:18.228291882Z level=ERROR thread=#zio-fiber-11121 message="" cause="com.softwaremill.realworld.common.Exceptions$AlreadyInUse: User with email jake@example.com already in use
+	at com.softwaremill.realworld.common.Exceptions$AlreadyInUse$.apply(Exceptions.scala:13)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail$$anonfun$1$$anonfun$1(UsersService.scala:114)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail(UsersService.scala:114)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail(UsersService.scala:115)
+	at com.softwaremill.realworld.users.UsersService.register.checkUserDoesNotExist(UsersService.scala:26)
+	at com.softwaremill.realworld.users.UsersService.register(UsersService.scala:39)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.registerServerEndpoint(UsersServerEndpoints.scala:17)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at sttp.tapir.ztapir.ZTapir.RichZEndpoint.zServerLogic(ZTapir.scala:24)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callRegisterUser(UserEndpointTestSupport.scala:47)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfUserEmailAlreadyExistsErrorOccurInRegister(UserEndpointTestSupport.scala:155)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:342)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.registerServerEndpoint file=UsersServerEndpoints.scala line=17
+timestamp=2026-12-25T15:14:18.270228549Z level=ERROR thread=#zio-fiber-11760 message="" cause="com.softwaremill.realworld.common.Exceptions$BadRequest: Email invalid_email.com is not valid
+	at com.softwaremill.realworld.common.Exceptions$BadRequest$.apply(Exceptions.scala:7)
+	at com.softwaremill.realworld.users.UsersService.validateEmail$$anonfun$1(UsersService.scala:152)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.validateEmail(UsersService.scala:152)
+	at com.softwaremill.realworld.users.UsersService.register(UsersService.scala:39)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.registerServerEndpoint(UsersServerEndpoints.scala:17)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at sttp.tapir.ztapir.ZTapir.RichZEndpoint.zServerLogic(ZTapir.scala:24)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callRegisterUser(UserEndpointTestSupport.scala:47)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfInvalidEmailErrorOccurInRegister(UserEndpointTestSupport.scala:257)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:85)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.registerServerEndpoint file=UsersServerEndpoints.scala line=17
+timestamp=2026-12-25T15:14:18.283537424Z level=INFO thread=#zio-fiber-10556 message="Successfully created comment Comment(CommentId(1),2026-12-25T15:14:18.219Z,2026-12-25T15:14:18.219Z,Amazing article!,CommentAuthor(Username(michael),None,None,false))" location=com.softwaremill.realworld.articles.comments.CommentsService.addComment file=CommentsService.scala line=16
+timestamp=2026-12-25T15:14:18.289892424Z level=INFO thread=#zio-fiber-10549 message="Successfully created comment Comment(CommentId(1),2026-12-25T15:14:18.217Z,2026-12-25T15:14:18.217Z,Amazing article!,CommentAuthor(Username(michael),None,None,false))" location=com.softwaremill.realworld.articles.comments.CommentsService.addComment file=CommentsService.scala line=16
+timestamp=2026-12-25T15:14:18.301606632Z level=ERROR thread=#zio-fiber-12569 message="" cause="com.softwaremill.realworld.common.Exceptions$BadRequest: Email invalid_email.com is not valid
+	at com.softwaremill.realworld.common.Exceptions$BadRequest$.apply(Exceptions.scala:7)
+	at com.softwaremill.realworld.users.UsersService.validateEmail$$anonfun$1(UsersService.scala:152)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.validateEmail(UsersService.scala:152)
+	at com.softwaremill.realworld.users.UsersService.login(UsersService.scala:53)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.loginServerEndpoint(UsersServerEndpoints.scala:25)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.loginServerEndpoint(UsersServerEndpoints.scala:27)
+	at sttp.tapir.ztapir.ZTapir.RichZEndpoint.zServerLogic(ZTapir.scala:24)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callLoginUser(UserEndpointTestSupport.scala:65)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfInvalidEmailErrorOccurInLogin(UserEndpointTestSupport.scala:275)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:142)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.loginServerEndpoint file=UsersServerEndpoints.scala line=25
+timestamp=2026-12-25T15:14:18.308944924Z level=ERROR thread=#zio-fiber-12514 message="" cause="com.softwaremill.realworld.common.Exceptions$BadRequest: Email invalid_email.com is not valid
+	at com.softwaremill.realworld.common.Exceptions$BadRequest$.apply(Exceptions.scala:7)
+	at com.softwaremill.realworld.users.UsersService.validateEmail$$anonfun$1(UsersService.scala:152)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.validateEmail(UsersService.scala:152)
+	at com.softwaremill.realworld.users.UsersService.login(UsersService.scala:53)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.loginServerEndpoint(UsersServerEndpoints.scala:25)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.loginServerEndpoint(UsersServerEndpoints.scala:27)
+	at sttp.tapir.ztapir.ZTapir.RichZEndpoint.zServerLogic(ZTapir.scala:24)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callLoginUser(UserEndpointTestSupport.scala:65)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfInvalidEmailErrorOccurInLogin(UserEndpointTestSupport.scala:275)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:388)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.loginServerEndpoint file=UsersServerEndpoints.scala line=25
+timestamp=2026-12-25T15:14:18.342722257Z level=INFO thread=#zio-fiber-10266 message="Successfully deleted comment with id=2" location=com.softwaremill.realworld.articles.comments.CommentsService.deleteComment file=CommentsService.scala line=28
+timestamp=2026-12-25T15:14:18.350749299Z level=INFO thread=#zio-fiber-11486 message="Successfully created report with id=1 for article with id=1" location=com.softwaremill.realworld.articles.reports.ReportsService.addReport file=ReportsService.scala line=19
+timestamp=2026-12-25T15:14:18.351214799Z level=INFO thread=#zio-fiber-11487 message="Successfully created report with id=1 for article with id=1" location=com.softwaremill.realworld.articles.reports.ReportsService.addReport file=ReportsService.scala line=19
+timestamp=2026-12-25T15:14:18.371235132Z level=ERROR thread=#zio-fiber-12229 message="" cause="com.softwaremill.realworld.common.Exceptions$NotFound: Article with slug unknown doesn't exist.
+	at com.softwaremill.realworld.common.Exceptions$NotFound$.apply(Exceptions.scala:11)
+	at com.softwaremill.realworld.articles.reports.ReportsService.addReport$$anonfun$1(ReportsService.scala:16)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.articles.reports.ReportsService.addReport(ReportsService.scala:16)
+	at com.softwaremill.realworld.articles.reports.ReportsService.addReport(ReportsService.scala:20)
+	at com.softwaremill.realworld.articles.reports.ReportsServerEndpoints.addReportServerEndpoint(ReportsServerEndpoints.scala:17)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.articles.reports.ReportsServerEndpoints.addReportServerEndpoint(ReportsServerEndpoints.scala:19)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.articles.reports.ReportTestSupport.callAddReport(ReportTestSupport.scala:29)
+	at com.softwaremill.realworld.articles.reports.ReportsEndpointsSpec.spec(ReportsEndpointsSpec.scala:58)
+	at com.softwaremill.realworld.articles.reports.ReportsEndpointsSpec.spec(ReportsEndpointsSpec.scala:59)
+" location=com.softwaremill.realworld.articles.reports.ReportsServerEndpoints.addReportServerEndpoint file=ReportsServerEndpoints.scala line=17
+timestamp=2026-12-25T15:14:18.377505841Z level=ERROR thread=#zio-fiber-13043 message="" cause="com.softwaremill.realworld.common.Exceptions$AlreadyInUse: User with email jake@example.com already in use
+	at com.softwaremill.realworld.common.Exceptions$AlreadyInUse$.apply(Exceptions.scala:13)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail$$anonfun$1$$anonfun$1(UsersService.scala:114)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail(UsersService.scala:114)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail(UsersService.scala:115)
+	at com.softwaremill.realworld.users.UsersService.register.checkUserDoesNotExist(UsersService.scala:26)
+	at com.softwaremill.realworld.users.UsersService.register(UsersService.scala:39)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.registerServerEndpoint(UsersServerEndpoints.scala:17)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at sttp.tapir.ztapir.ZTapir.RichZEndpoint.zServerLogic(ZTapir.scala:24)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callRegisterUser(UserEndpointTestSupport.scala:47)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfUserEmailAlreadyExistsErrorOccurInRegister(UserEndpointTestSupport.scala:155)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:96)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.registerServerEndpoint file=UsersServerEndpoints.scala line=17
+timestamp=2026-12-25T15:14:18.378317549Z level=ERROR thread=#zio-fiber-13044 message="" cause="com.softwaremill.realworld.common.Exceptions$AlreadyInUse: User with username jake already in use
+	at com.softwaremill.realworld.common.Exceptions$AlreadyInUse$.apply(Exceptions.scala:13)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername$$anonfun$1$$anonfun$1(UsersService.scala:120)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername(UsersService.scala:120)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername(UsersService.scala:121)
+	at com.softwaremill.realworld.users.UsersService.register(UsersService.scala:39)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.registerServerEndpoint(UsersServerEndpoints.scala:17)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at sttp.tapir.ztapir.ZTapir.RichZEndpoint.zServerLogic(ZTapir.scala:24)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callRegisterUser(UserEndpointTestSupport.scala:47)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfUserUsernameAlreadyExistsErrorOccurInRegister(UserEndpointTestSupport.scala:164)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:107)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.registerServerEndpoint file=UsersServerEndpoints.scala line=17
+timestamp=2026-12-25T15:14:18.407239591Z level=INFO thread=#zio-fiber-10554 message="Successfully deleted comment with id=2" location=com.softwaremill.realworld.articles.comments.CommentsService.deleteComment file=CommentsService.scala line=28
+timestamp=2026-12-25T15:14:18.423009716Z level=INFO thread=#zio-fiber-13242 message="Successfully logged in user User(Email(jake@example.com),None,Username(jake),None,None)" location=com.softwaremill.realworld.users.UsersService.login file=UsersService.scala line=52
+timestamp=2026-12-25T15:14:18.427876841Z level=ERROR thread=#zio-fiber-13241 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid email or password!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.verifyPassword$$anonfun$3$$anonfun$1(AuthService.scala:37)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.PasswordHashing.verifyPassword(AuthService.scala:37)
+	at com.softwaremill.realworld.users.UsersService.login(UsersService.scala:53)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.loginServerEndpoint(UsersServerEndpoints.scala:25)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.loginServerEndpoint(UsersServerEndpoints.scala:27)
+	at sttp.tapir.ztapir.ZTapir.RichZEndpoint.zServerLogic(ZTapir.scala:24)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callLoginUser(UserEndpointTestSupport.scala:65)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfInvalidPasswordErrorOccurInLogin(UserEndpointTestSupport.scala:311)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:399)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.loginServerEndpoint file=UsersServerEndpoints.scala line=25
+timestamp=2026-12-25T15:14:18.446452674Z level=INFO thread=#zio-fiber-13269 message="Successfully registered user User(Email(new_user@example.com),Some(eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJTb2Z0d2FyZU1pbGwiLCJ1c2VyRW1haWwiOiJuZXdfdXNlckBleGFtcGxlLmNvbSIsImlhdCI6MTc5ODIxMTY1OCwiZXhwIjoxNzk4MjE1MjU4LCJqdGkiOiI0Y2ZlOWFhMS01YmI4LTQ1ZGItYjkyMS00MmVlN2JjYTg2OTkifQ.AUHQGvzfTP8gdcRHQ7XKGJkRvYsGzgmMhsgi5GODiQk),Username(user),None,None)" location=com.softwaremill.realworld.users.UsersService.register file=UsersService.scala line=38
+timestamp=2026-12-25T15:14:18.470258174Z level=INFO thread=#zio-fiber-13619 message="Successfully updated user User(Email(jake@example.com),None,Username(jake),None,None)" location=com.softwaremill.realworld.users.UsersService.update file=UsersService.scala line=76
+timestamp=2026-12-25T15:14:18.472513966Z level=ERROR thread=#zio-fiber-12264 message="" cause="com.softwaremill.realworld.common.Exceptions$NotFound: Report with id=100 doesn't exist
+	at com.softwaremill.realworld.common.Exceptions$NotFound$.apply(Exceptions.scala:11)
+	at com.softwaremill.realworld.articles.reports.ReportsService.reportNotFound(ReportsService.scala:36)
+	at com.softwaremill.realworld.articles.reports.ReportsService.resolveReport$$anonfun$1(ReportsService.scala:26)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.articles.reports.ReportsService.resolveReport(ReportsService.scala:26)
+	at com.softwaremill.realworld.articles.reports.ReportsService.resolveReport(ReportsService.scala:31)
+	at com.softwaremill.realworld.articles.reports.ReportsServerEndpoints.resolveReportServerEndpoint(ReportsServerEndpoints.scala:37)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.articles.reports.ReportsServerEndpoints.resolveReportServerEndpoint(ReportsServerEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.articles.reports.ReportTestSupport.callResolveReport(ReportTestSupport.scala:61)
+	at com.softwaremill.realworld.articles.reports.ReportsEndpointsSpec.spec(ReportsEndpointsSpec.scala:112)
+	at com.softwaremill.realworld.articles.reports.ReportsEndpointsSpec.spec(ReportsEndpointsSpec.scala:113)
+" location=com.softwaremill.realworld.articles.reports.ReportsServerEndpoints.resolveReportServerEndpoint file=ReportsServerEndpoints.scala line=37
+timestamp=2026-12-25T15:14:18.477061216Z level=INFO thread=#zio-fiber-11485 message="Successfully deleted article with id=1" location=com.softwaremill.realworld.articles.core.ArticlesService.delete file=ArticlesService.scala line=48
+timestamp=2026-12-25T15:14:18.487886966Z level=ERROR thread=#zio-fiber-12263 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Can't resolve the report on an article you're not an author of
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.articles.reports.ReportsService.resolveReport$$anonfun$2$$anonfun$1(ReportsService.scala:27)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.articles.reports.ReportsService.resolveReport(ReportsService.scala:27)
+	at com.softwaremill.realworld.articles.reports.ReportsService.resolveReport(ReportsService.scala:31)
+	at com.softwaremill.realworld.articles.reports.ReportsServerEndpoints.resolveReportServerEndpoint(ReportsServerEndpoints.scala:37)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.articles.reports.ReportsServerEndpoints.resolveReportServerEndpoint(ReportsServerEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.articles.reports.ReportTestSupport.callResolveReport(ReportTestSupport.scala:61)
+	at com.softwaremill.realworld.articles.reports.ReportsEndpointsSpec.spec(ReportsEndpointsSpec.scala:105)
+	at com.softwaremill.realworld.articles.reports.ReportsEndpointsSpec.spec(ReportsEndpointsSpec.scala:106)
+" location=com.softwaremill.realworld.articles.reports.ReportsServerEndpoints.resolveReportServerEndpoint file=ReportsServerEndpoints.scala line=37
+timestamp=2026-12-25T15:14:18.512511591Z level=INFO thread=#zio-fiber-12262 message="Successfully resolved report with id=1" location=com.softwaremill.realworld.articles.reports.ReportsService.resolveReport file=ReportsService.scala line=30
+timestamp=2026-12-25T15:14:18.516763299Z level=INFO thread=#zio-fiber-12262 message="Successfully resolved report with id=1" location=com.softwaremill.realworld.articles.reports.ReportsService.resolveReport file=ReportsService.scala line=30
+timestamp=2026-12-25T15:14:18.516349674Z level=ERROR thread=#zio-fiber-14145 message="" cause="com.softwaremill.realworld.common.Exceptions$AlreadyInUse: User with username john already in use
+	at com.softwaremill.realworld.common.Exceptions$AlreadyInUse$.apply(Exceptions.scala:13)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername$$anonfun$2$$anonfun$1$$anonfun$1(UsersService.scala:141)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername(UsersService.scala:141)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername(UsersService.scala:146)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername(UsersService.scala:147)
+	at com.softwaremill.realworld.users.UsersService.update(UsersService.scala:63)
+	at com.softwaremill.realworld.users.UsersService.update(UsersService.scala:77)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint(UsersServerEndpoints.scala:48)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint(UsersServerEndpoints.scala:50)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callUpdateUser(UserEndpointTestSupport.scala:83)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfUserUsernameAlreadyExistsErrorOccurInUpdate(UserEndpointTestSupport.scala:182)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:234)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint file=UsersServerEndpoints.scala line=48
+timestamp=2026-12-25T15:14:18.522322841Z level=ERROR thread=#zio-fiber-14144 message="" cause="com.softwaremill.realworld.common.Exceptions$AlreadyInUse: User with email john@example.com already in use
+	at com.softwaremill.realworld.common.Exceptions$AlreadyInUse$.apply(Exceptions.scala:13)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail$$anonfun$2$$anonfun$1$$anonfun$1(UsersService.scala:128)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail(UsersService.scala:128)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail(UsersService.scala:133)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail(UsersService.scala:134)
+	at com.softwaremill.realworld.users.UsersService.update(UsersService.scala:62)
+	at com.softwaremill.realworld.users.UsersService.update(UsersService.scala:77)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint(UsersServerEndpoints.scala:48)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint(UsersServerEndpoints.scala:50)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callUpdateUser(UserEndpointTestSupport.scala:83)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfUserEmailAlreadyExistsErrorOccurInUpdate(UserEndpointTestSupport.scala:173)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:217)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint file=UsersServerEndpoints.scala line=48
+timestamp=2026-12-25T15:14:18.563432841Z level=INFO thread=#zio-fiber-14792 message="Successfully registered user User(Email(new_user@example.com),Some(eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJTb2Z0d2FyZU1pbGwiLCJ1c2VyRW1haWwiOiJuZXdfdXNlckBleGFtcGxlLmNvbSIsImlhdCI6MTc5ODIxMTY1OCwiZXhwIjoxNzk4MjE1MjU4LCJqdGkiOiJhMjJmOWIwZi0wZTQxLTQ1Y2QtODlkNi01MzQ4OTljNjYzNjgifQ.fh3rc428d9rxNhzhKkXCnwNxMufCo1A7lId2GGkFqFc),Username(user),None,None)" location=com.softwaremill.realworld.users.UsersService.register file=UsersService.scala line=38
+timestamp=2026-12-25T15:14:18.618134924Z level=INFO thread=#zio-fiber-14989 message="Successfully updated user User(Email(updateduser@email.com),None,Username(updatedUser),Some(updatedUserBio),Some(updatedImageBio))" location=com.softwaremill.realworld.users.UsersService.update file=UsersService.scala line=76
+timestamp=2026-12-25T15:14:18.702892049Z level=ERROR thread=#zio-fiber-15200 message="" cause="com.softwaremill.realworld.common.Exceptions$BadRequest: Email invalid_email.com is not valid
+	at com.softwaremill.realworld.common.Exceptions$BadRequest$.apply(Exceptions.scala:7)
+	at com.softwaremill.realworld.users.UsersService.validateEmail$$anonfun$1(UsersService.scala:152)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.validateEmail(UsersService.scala:152)
+	at com.softwaremill.realworld.users.UsersService.update(UsersService.scala:61)
+	at com.softwaremill.realworld.users.UsersService.update(UsersService.scala:77)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint(UsersServerEndpoints.scala:48)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint(UsersServerEndpoints.scala:50)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callUpdateUser(UserEndpointTestSupport.scala:83)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfInvalidEmailErrorOccurInUpdate(UserEndpointTestSupport.scala:293)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:446)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint file=UsersServerEndpoints.scala line=48
+timestamp=2026-12-25T15:14:18.729076674Z level=ERROR thread=#zio-fiber-15428 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid email or password!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.verifyPassword$$anonfun$3$$anonfun$1(AuthService.scala:37)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.PasswordHashing.verifyPassword(AuthService.scala:37)
+	at com.softwaremill.realworld.users.UsersService.login(UsersService.scala:53)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.loginServerEndpoint(UsersServerEndpoints.scala:25)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.loginServerEndpoint(UsersServerEndpoints.scala:27)
+	at sttp.tapir.ztapir.ZTapir.RichZEndpoint.zServerLogic(ZTapir.scala:24)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callLoginUser(UserEndpointTestSupport.scala:65)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfInvalidPasswordErrorOccurInLogin(UserEndpointTestSupport.scala:311)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:153)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.loginServerEndpoint file=UsersServerEndpoints.scala line=25
+timestamp=2026-12-25T15:14:18.812930841Z level=ERROR thread=#zio-fiber-15298 message="" cause="com.softwaremill.realworld.common.Exceptions$AlreadyInUse: Article name already exists
+	at com.softwaremill.realworld.common.Exceptions$AlreadyInUse$.apply(Exceptions.scala:13)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.mapUniqueConstraintViolationError$$anonfun$1(ArticlesRepository.scala:278)
+	at zio.Cause$Fail.map(Cause.scala:998)
+	at zio.ZIO.mapError$$anonfun$1(ZIO.scala:1006)
+	at zio.ZIO.mapErrorCause$$anonfun$1(ZIO.scala:1018)
+	at io.getquill.context.qzio.ZioJdbcUnderlyingContext.sqlEffect(ZioJdbcUnderlyingContext.scala:108)
+	at io.getquill.context.qzio.ZioJdbcUnderlyingContext.withConnectionWrapped(ZioJdbcUnderlyingContext.scala:105)
+	at io.getquill.context.qzio.ZioJdbcUnderlyingContext.push(ZioJdbcUnderlyingContext.scala:221)
+	at io.getquill.context.qzio.ZioJdbcContext.onConnection(ZioJdbcContext.scala:219)
+	at io.getquill.jdbczio.QuillBaseContext.onDS(QuillBaseContext.scala:123)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.mapUniqueConstraintViolationError(ArticlesRepository.scala:280)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.addArticle(ArticlesRepository.scala:171)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.addArticle(ArticlesRepository.scala:172)
+	at io.getquill.context.qzio.ZioJdbcContext.transaction(ZioJdbcContext.scala:212)
+	at io.getquill.context.qzio.ZioJdbcContext.transaction(ZioJdbcContext.scala:213)
+	at io.getquill.jdbczio.QuillBaseContext.transaction(QuillBaseContext.scala:120)
+	at com.softwaremill.realworld.articles.core.ArticlesService.create(ArticlesService.scala:39)
+	at com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.createServerEndpoint(ArticlesServerEndpoints.scala:47)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.createServerEndpoint(ArticlesServerEndpoints.scala:49)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.callCreateArticle(ArticleEndpointTestSupport.scala:102)
+	at com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.createAndCheckIfInvalidNameErrorOccur(ArticleEndpointTestSupport.scala:197)
+	at com.softwaremill.realworld.articles.core.ArticlesEndpointsSpec.spec(ArticlesEndpointsSpec.scala:361)
+" location=com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.createServerEndpoint file=ArticlesServerEndpoints.scala line=47
+timestamp=2026-12-25T15:14:18.933086341Z level=ERROR thread=#zio-fiber-15694 message="" cause="com.softwaremill.realworld.common.Exceptions$Unauthorized: Invalid token!
+	at com.softwaremill.realworld.common.Exceptions$Unauthorized$.apply(Exceptions.scala:9)
+	at com.softwaremill.realworld.auth.AuthService.com$softwaremill$realworld$auth$AuthService$Jwt$$$_$verify$$anonfun$3(AuthService.scala:66)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.auth.AuthService.Jwt.verify(AuthService.scala:66)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:35)
+	at com.softwaremill.realworld.common.BaseEndpoints.handleAuth(BaseEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:81)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:230)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:223)
+	at com.softwaremill.realworld.common.AuthorizationSpec.articleEndpointsAuthorizationTest(AuthorizationSpec.scala:233)
+" location=com.softwaremill.realworld.common.BaseEndpoints.handleAuth file=BaseEndpoints.scala line=35
+timestamp=2026-12-25T15:14:19.100560299Z level=INFO thread=#zio-fiber-15300 message="Successfully created article Article(ArticleSlug(how-to-train-your-dragon-2),How to train your dragon 2,So toothless,Its a dragon,List(dragons, goats, training),2026-12-25T15:14:18.699Z,2026-12-25T15:14:18.699Z,false,0,ArticleAuthor(Username(jake),None,None,false))" location=com.softwaremill.realworld.articles.core.ArticlesService.create file=ArticlesService.scala line=38
+timestamp=2026-12-25T15:14:19.143518674Z level=INFO thread=#zio-fiber-15449 message="Successfully created article Article(ArticleSlug(how-to-train-your-dragon-2),How to train your dragon 2,So toothless,Its a dragon,List(dragons, goats, training),2026-12-25T15:14:18.713Z,2026-12-25T15:14:18.713Z,false,0,ArticleAuthor(Username(jake),None,None,false))" location=com.softwaremill.realworld.articles.core.ArticlesService.create file=ArticlesService.scala line=38
+timestamp=2026-12-25T15:14:19.242530883Z level=ERROR thread=#zio-fiber-15613 message="" cause="com.softwaremill.realworld.common.Exceptions$AlreadyInUse: Article name already exists
+	at com.softwaremill.realworld.common.Exceptions$AlreadyInUse$.apply(Exceptions.scala:13)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.mapUniqueConstraintViolationError$$anonfun$1(ArticlesRepository.scala:278)
+	at zio.Cause$Fail.map(Cause.scala:998)
+	at zio.ZIO.mapError$$anonfun$1(ZIO.scala:1006)
+	at zio.ZIO.mapErrorCause$$anonfun$1(ZIO.scala:1018)
+	at io.getquill.context.qzio.ZioJdbcUnderlyingContext.sqlEffect(ZioJdbcUnderlyingContext.scala:108)
+	at io.getquill.context.qzio.ZioJdbcUnderlyingContext.withConnectionWrapped(ZioJdbcUnderlyingContext.scala:105)
+	at io.getquill.context.qzio.ZioJdbcUnderlyingContext.push(ZioJdbcUnderlyingContext.scala:221)
+	at io.getquill.context.qzio.ZioJdbcContext.onConnection(ZioJdbcContext.scala:219)
+	at io.getquill.jdbczio.QuillBaseContext.onDS(QuillBaseContext.scala:123)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.mapUniqueConstraintViolationError(ArticlesRepository.scala:280)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.addArticle(ArticlesRepository.scala:171)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.addArticle(ArticlesRepository.scala:172)
+	at io.getquill.context.qzio.ZioJdbcContext.transaction(ZioJdbcContext.scala:212)
+	at io.getquill.context.qzio.ZioJdbcContext.transaction(ZioJdbcContext.scala:213)
+	at io.getquill.jdbczio.QuillBaseContext.transaction(QuillBaseContext.scala:120)
+	at com.softwaremill.realworld.articles.core.ArticlesService.create(ArticlesService.scala:39)
+	at com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.createServerEndpoint(ArticlesServerEndpoints.scala:47)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.createServerEndpoint(ArticlesServerEndpoints.scala:49)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.callCreateArticle(ArticleEndpointTestSupport.scala:102)
+	at com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.createAndCheckIfInvalidNameErrorOccur(ArticleEndpointTestSupport.scala:197)
+	at com.softwaremill.realworld.articles.core.ArticlesEndpointsSpec.spec(ArticlesEndpointsSpec.scala:321)
+" location=com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.createServerEndpoint file=ArticlesServerEndpoints.scala line=47
+timestamp=2026-12-25T15:14:19.267966091Z level=INFO thread=#zio-fiber-16007 message="Successfully logged in user User(Email(jake@example.com),None,Username(jake),None,None)" location=com.softwaremill.realworld.users.UsersService.login file=UsersService.scala line=52
+timestamp=2026-12-25T15:14:19.303381258Z level=ERROR thread=#zio-fiber-16079 message="" cause="com.softwaremill.realworld.common.Exceptions$AlreadyInUse: User with email john@example.com already in use
+	at com.softwaremill.realworld.common.Exceptions$AlreadyInUse$.apply(Exceptions.scala:13)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail$$anonfun$2$$anonfun$1$$anonfun$1(UsersService.scala:128)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail(UsersService.scala:128)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail(UsersService.scala:133)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByEmail(UsersService.scala:134)
+	at com.softwaremill.realworld.users.UsersService.update(UsersService.scala:62)
+	at com.softwaremill.realworld.users.UsersService.update(UsersService.scala:77)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint(UsersServerEndpoints.scala:48)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint(UsersServerEndpoints.scala:50)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callUpdateUser(UserEndpointTestSupport.scala:83)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfUserEmailAlreadyExistsErrorOccurInUpdate(UserEndpointTestSupport.scala:173)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:463)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint file=UsersServerEndpoints.scala line=48
+timestamp=2026-12-25T15:14:19.309428216Z level=ERROR thread=#zio-fiber-16080 message="" cause="com.softwaremill.realworld.common.Exceptions$AlreadyInUse: User with username john already in use
+	at com.softwaremill.realworld.common.Exceptions$AlreadyInUse$.apply(Exceptions.scala:13)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername$$anonfun$2$$anonfun$1$$anonfun$1(UsersService.scala:141)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername(UsersService.scala:141)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername(UsersService.scala:146)
+	at com.softwaremill.realworld.users.UsersService.checkUserDoesNotExistByUsername(UsersService.scala:147)
+	at com.softwaremill.realworld.users.UsersService.update(UsersService.scala:63)
+	at com.softwaremill.realworld.users.UsersService.update(UsersService.scala:77)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint(UsersServerEndpoints.scala:48)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint(UsersServerEndpoints.scala:50)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.callUpdateUser(UserEndpointTestSupport.scala:83)
+	at com.softwaremill.realworld.users.UserEndpointTestSupport.checkIfUserUsernameAlreadyExistsErrorOccurInUpdate(UserEndpointTestSupport.scala:182)
+	at com.softwaremill.realworld.users.UsersEndpointsSpec.spec(UsersEndpointsSpec.scala:480)
+" location=com.softwaremill.realworld.users.UsersServerEndpoints.updateServerEndpoint file=UsersServerEndpoints.scala line=48
+    [32m+[0m user with password found
+timestamp=2026-12-25T15:14:19.518406841Z level=ERROR thread=#zio-fiber-15419 message="" cause="com.softwaremill.realworld.common.Exceptions$NotFound: Article with slug unknown-article doesn't exist.
+	at com.softwaremill.realworld.common.Exceptions$NotFound$.apply(Exceptions.scala:11)
+	at com.softwaremill.realworld.articles.core.ArticlesService.findBySlug$$anonfun$1(ArticlesService.scala:32)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.articles.core.ArticlesService.findBySlug(ArticlesService.scala:32)
+	at com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.getServerEndpoint(ArticlesServerEndpoints.scala:37)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.getServerEndpoint(ArticlesServerEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.callGetArticle(ArticleEndpointTestSupport.scala:70)
+	at com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.checkIfNonExistentArticleErrorOccur(ArticleEndpointTestSupport.scala:214)
+	at com.softwaremill.realworld.articles.core.ArticlesEndpointsSpec.spec(ArticlesEndpointsSpec.scala:280)
+" location=com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.getServerEndpoint file=ArticlesServerEndpoints.scala line=37
+timestamp=2026-12-25T15:14:19.663325008Z level=INFO thread=#zio-fiber-16981 message="Successfully updated user User(Email(jake@example.com),None,Username(jake),None,None)" location=com.softwaremill.realworld.users.UsersService.update file=UsersService.scala line=76
+timestamp=2026-12-25T15:14:19.726631758Z level=ERROR thread=#zio-fiber-15516 message="" cause="com.softwaremill.realworld.common.Exceptions$NotFound: Article with slug unknown-article doesn't exist.
+	at com.softwaremill.realworld.common.Exceptions$NotFound$.apply(Exceptions.scala:11)
+	at com.softwaremill.realworld.articles.core.ArticlesService.findBySlug$$anonfun$1(ArticlesService.scala:32)
+	at zio.ZIO$.fail$$anonfun$1(ZIO.scala:3247)
+	at zio.ZIO$.failCause$$anonfun$1(ZIO.scala:3258)
+	at com.softwaremill.realworld.articles.core.ArticlesService.findBySlug(ArticlesService.scala:32)
+	at com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.getServerEndpoint(ArticlesServerEndpoints.scala:37)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.getServerEndpoint(ArticlesServerEndpoints.scala:39)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.callGetArticle(ArticleEndpointTestSupport.scala:70)
+	at com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.checkIfNonExistentArticleErrorOccur(ArticleEndpointTestSupport.scala:214)
+	at com.softwaremill.realworld.articles.core.ArticlesEndpointsSpec.spec(ArticlesEndpointsSpec.scala:258)
+" location=com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.getServerEndpoint file=ArticlesServerEndpoints.scala line=37
+timestamp=2026-12-25T15:14:19.754252758Z level=INFO thread=#zio-fiber-17577 message="Successfully updated user User(Email(updateduser@email.com),None,Username(updatedUser),Some(updatedUserBio),Some(updatedImageBio))" location=com.softwaremill.realworld.users.UsersService.update file=UsersService.scala line=76
+    [32m+[0m user with password not found
+  [32m+[0m find user by username
+    [32m+[0m user found
+    [32m+[0m user not found
+  [32m+[0m find user with id by username
+    [32m+[0m user found
+    [32m+[0m user not found
+  [32m+[0m find user id by email
+    [32m+[0m user not found
+    [32m+[0m user found
+  [32m+[0m find user by id
+    [32m+[0m user not found
+    [32m+[0m user found
+  [32m+[0m add user
+    [32m+[0m user added
+  [32m+[0m find user with password by email
+    [32m+[0m user with password not found
+    [32m+[0m user with password found
+  [32m+[0m update user
+    [32m+[0m update user bio and email
+    [32m+[0m update user bio
+  [32m+[0m find user id by username
+    [32m+[0m user found
+    [32m+[0m user not found
+  [32m+[0m check following
+    [32m+[0m check is following
+    [32m+[0m check follow
+    [32m+[0m check unfollow
+[32m+[0m JSON encoding for data objects
+  [32m+[0m user related objects
+    [32m+[0m user fields with None value are present in rendered json as null values
+    [32m+[0m article fields with None value are present in rendered json as null values
+[32m+[0m tag endpoints tests
+  [32m+[0m return empty list
+  [32m+[0m return tags list
+[32m+[0m report endpoints
+  [32m+[0m report creation
+    [32m+[0m negative report creation - unknown reason
+    [32m+[0m positive report creation without comment
+    [32m+[0m positive report creation with comment
+    [32m+[0m negative report creation - article doesn't exist
+  [32m+[0m report resolving
+    [32m+[0m negative report resolving - not author of article
+    [32m+[0m positive report resolving
+    [32m+[0m negative report resolving - report doesn't exist
+  [32m+[0m open reports listing
+    [32m+[0m return empty list to a user without articles
+    [32m+[0m return only reports on own articles, newest first
+  [32m+[0m article deletion
+    [32m+[0m reported article can be deleted together with its reports
+[32m+[0m check authorization
+  [32m+[0m user endpoints
+    [32m+[0m Comment endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m Comment endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m Comment endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m Comment endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m Comment endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+  [32m+[0m report endpoints
+    [32m+[0m Report endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m Report endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m Report endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m Report endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m Report endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m Report endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+  [32m+[0m user endpoints
+    [32m+[0m User endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m User endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m User endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m User endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m User endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m User endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m User endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m User endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m User endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m User endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+  [32m+[0m articles endpoints
+    [32m+[0m Article endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m Article endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m Article endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m Article endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m Article endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m Article endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m Article endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m Article endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m Article endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m Article endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m Article endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m Article endpoints negative authorization test [expected: Invalid value for: header Authorization (missing)]
+    [32m+[0m Article endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+    [32m+[0m Article endpoints negative authorization test [expected: {"error":"Invalid token!"}]
+[32m+[0m article repository tests
+  [32m+[0m find article id by slug
+    [32m+[0m article id not found
+    [32m+[0m article id found
+  [32m+[0m find article and author id by slug
+    [32m+[0m article and author id not found
+    [32m+[0m article and author id found
+  [32m+[0m find article
+    [32m+[0m find article - check article not found
+    [32m+[0m find article by slug as seen by user that marked it as favorite
+    [32m+[0m find by slug
+  [32m+[0m list articles
+    [32m+[0m with empty db
+      [32m+[0m with filters
+      [32m+[0m with no filters
+    [32m+[0m with populated db
+      [32m+[0m with tag filter
+      [32m+[0m with big pagination
+      [32m+[0m with favorited filter
+      [32m+[0m with small pagination
+      [32m+[0m with author filter
+  [32m+[0m create article
+    [32m+[0m create article with not proper tag list - check if rollback returns the previous state
+    [32m+[0m positive create article
+    [32m+[0m create non unique article - check article already exists
+  [32m+[0m update article
+    [32m+[0m update article - check article already exist
+    [32m+[0m positive updating article
+  [32m+[0m check favorite
+    [32m+[0m check mark favorite
+    [32m+[0m check remove favorite
+  [32m+[0m delete article
+    [32m+[0m positive deleting article
+[32m+[0m comment endpoints endpoints
+  [32m+[0m with no header
+    [32m+[0m find comments
+      [32m+[0m return empty list if there are no comments for article
+      [32m+[0m return non empty comments list
+  [32m+[0m with token auth header
+    [32m+[0m find comments
+      [32m+[0m return non empty comments list
+      [32m+[0m return empty list if there are no comments for article
+    [32m+[0m comment removing
+      [32m+[0m negative comment removing - comment not linked to slug
+      [32m+[0m negative comment removing - not author of comment
+      [32m+[0m positive comment removing
+    [32m+[0m comment creation
+      [32m+[0m positive comment creation
+      [32m+[0m negative comment removing - empty body
+  [32m+[0m with bearer auth header
+    [32m+[0m find comments
+      [32m+[0m return empty list if there are no comments for article
+      [32m+[0m return non empty comments list
+    [32m+[0m comment removing
+      [32m+[0m negative comment removing - not author of comment
+      [32m+[0m negative comment removing - comment not linked to slug
+      [32m+[0m positive comment removing
+    [32m+[0m comment creation
+      [32m+[0m positive comment creation
+      [32m+[0m negative comment removing - empty body
+[32m+[0m user endpoints tests
+  [32m+[0m with no header
+    [32m+[0m get profile
+    [32m+[0m follow profile
+    [32m+[0m unfollow profile
+  [32m+[0m with token auth header
+    [32m+[0m follow profile
+    [32m+[0m get current user
+      [32m+[0m return valid user
+      [32m+[0m return not found error
+    [32m+[0m unfollow profile
+    [32m+[0m get profile
+    [32m+[0m user register
+      [32m+[0m return empty string fields error
+      [32m+[0m return email already in use error
+      [32m+[0m return username already in use error
+      [32m+[0m return not valid email error
+      [32m+[0m return registered user
+    [32m+[0m user update
+      [32m+[0m return not valid email error
+      [32m+[0m return not changed user
+      [32m+[0m return username already in use error
+      [32m+[0m return logged in user
+      [32m+[0m return email already in use error
+      [32m+[0m return empty string fields error
+    [32m+[0m user login
+      [32m+[0m return not valid email error
+      [32m+[0m return invalid credentials error
+      [32m+[0m return logged in user
+      [32m+[0m return invalid credentials error
+  [32m+[0m with bearer auth header
+    [32m+[0m get current user
+      [32m+[0m return not found error
+      [32m+[0m return valid user
+    [32m+[0m get profile
+    [32m+[0m unfollow profile
+    [32m+[0m follow profile
+    [32m+[0m user login
+      [32m+[0m return invalid credentials error
+      [32m+[0m return not valid email error
+      [32m+[0m return logged in user
+      [32m+[0m return invalid credentials error
+    [32m+[0m user register
+      [32m+[0m return empty string fields error
+      [32m+[0m return not valid email error
+      [32m+[0m return email already in use error
+      [32m+[0m return username already in use error
+      [32m+[0m return registered user
+    [32m+[0m user update
+      [32m+[0m return empty string fields error
+      [32m+[0m return email already in use error
+      [32m+[0m return username already in use error
+      [32m+[0m return not valid email error
+      [32m+[0m return not changed user
+      [32m+[0m return logged in user
+timestamp=2026-12-25T15:14:19.913271883Z level=INFO thread=#zio-fiber-17818 message="Successfully deleted article with id=2" location=com.softwaremill.realworld.articles.core.ArticlesService.delete file=ArticlesService.scala line=48
+timestamp=2026-12-25T15:14:19.933671966Z level=INFO thread=#zio-fiber-18158 message="Successfully deleted article with id=2" location=com.softwaremill.realworld.articles.core.ArticlesService.delete file=ArticlesService.scala line=48
+timestamp=2026-12-25T15:14:19.953495675Z level=ERROR thread=#zio-fiber-18600 message="" cause="com.softwaremill.realworld.common.Exceptions$AlreadyInUse: Article name already exists
+	at com.softwaremill.realworld.common.Exceptions$AlreadyInUse$.apply(Exceptions.scala:13)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.mapUniqueConstraintViolationError$$anonfun$1(ArticlesRepository.scala:278)
+	at zio.Cause$Fail.map(Cause.scala:998)
+	at zio.ZIO.mapError$$anonfun$1(ZIO.scala:1006)
+	at zio.ZIO.mapErrorCause$$anonfun$1(ZIO.scala:1018)
+	at io.getquill.context.qzio.ZioJdbcUnderlyingContext.sqlEffect(ZioJdbcUnderlyingContext.scala:108)
+	at io.getquill.context.qzio.ZioJdbcUnderlyingContext.withConnectionWrapped(ZioJdbcUnderlyingContext.scala:105)
+	at io.getquill.context.qzio.ZioJdbcContext.onConnection(ZioJdbcContext.scala:221)
+	at io.getquill.jdbczio.QuillBaseContext.onDS(QuillBaseContext.scala:123)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.updateById(ArticlesRepository.scala:202)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.mapUniqueConstraintViolationError(ArticlesRepository.scala:280)
+	at com.softwaremill.realworld.articles.core.ArticlesService.update(ArticlesService.scala:63)
+	at com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.updateServerEndpoint(ArticlesServerEndpoints.scala:66)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.updateServerEndpoint(ArticlesServerEndpoints.scala:68)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.callUpdateArticle(ArticleEndpointTestSupport.scala:120)
+	at com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.updateAndCheckIfInvalidNameErrorOccur(ArticleEndpointTestSupport.scala:179)
+	at com.softwaremill.realworld.articles.core.ArticlesEndpointsSpec.spec(ArticlesEndpointsSpec.scala:440)
+" location=com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.updateServerEndpoint file=ArticlesServerEndpoints.scala line=66
+timestamp=2026-12-25T15:14:19.958925675Z level=INFO thread=#zio-fiber-18563 message="Successfully updated article Article(ArticleSlug(updated-slug),Updated slug,updated description,updated body,List(dragons, training),2026-12-25T15:14:19.876Z,2026-12-25T15:14:19.949969258Z,false,0,ArticleAuthor(Username(jake),None,None,false))" location=com.softwaremill.realworld.articles.core.ArticlesService.update file=ArticlesService.scala line=62
+timestamp=2026-12-25T15:14:19.966793466Z level=ERROR thread=#zio-fiber-18606 message="" cause="com.softwaremill.realworld.common.Exceptions$AlreadyInUse: Article name already exists
+	at com.softwaremill.realworld.common.Exceptions$AlreadyInUse$.apply(Exceptions.scala:13)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.mapUniqueConstraintViolationError$$anonfun$1(ArticlesRepository.scala:278)
+	at zio.Cause$Fail.map(Cause.scala:998)
+	at zio.ZIO.mapError$$anonfun$1(ZIO.scala:1006)
+	at zio.ZIO.mapErrorCause$$anonfun$1(ZIO.scala:1018)
+	at io.getquill.context.qzio.ZioJdbcUnderlyingContext.sqlEffect(ZioJdbcUnderlyingContext.scala:108)
+	at io.getquill.context.qzio.ZioJdbcUnderlyingContext.withConnectionWrapped(ZioJdbcUnderlyingContext.scala:105)
+	at io.getquill.context.qzio.ZioJdbcContext.onConnection(ZioJdbcContext.scala:221)
+	at io.getquill.jdbczio.QuillBaseContext.onDS(QuillBaseContext.scala:123)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.updateById(ArticlesRepository.scala:202)
+	at com.softwaremill.realworld.articles.core.ArticlesRepository.mapUniqueConstraintViolationError(ArticlesRepository.scala:280)
+	at com.softwaremill.realworld.articles.core.ArticlesService.update(ArticlesService.scala:63)
+	at com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.updateServerEndpoint(ArticlesServerEndpoints.scala:66)
+	at com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings(ErrorMapper.scala:14)
+	at com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.updateServerEndpoint(ArticlesServerEndpoints.scala:68)
+	at sttp.tapir.ztapir.ZPartialServerEndpoint.serverLogic(ZPartialServerEndpoint.scala:82)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.map(RIOMonadError.scala:8)
+	at sttp.tapir.ztapir.RIOMonadError.flatMap(RIOMonadError.scala:9)
+	at sttp.tapir.ztapir.RIOMonadError.handleWrappedError(RIOMonadError.scala:11)
+	at com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.callUpdateArticle(ArticleEndpointTestSupport.scala:120)
+	at com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.updateAndCheckIfInvalidNameErrorOccur(ArticleEndpointTestSupport.scala:179)
+	at com.softwaremill.realworld.articles.core.ArticlesEndpointsSpec.spec(ArticlesEndpointsSpec.scala:487)
+" location=com.softwaremill.realworld.articles.core.ArticlesServerEndpoints.updateServerEndpoint file=ArticlesServerEndpoints.scala line=66
+timestamp=2026-12-25T15:14:19.992329925Z level=INFO thread=#zio-fiber-18602 message="Successfully updated article Article(ArticleSlug(updated-slug),Updated slug,updated description,updated body,List(dragons, training),2026-12-25T15:14:19.938Z,2026-12-25T15:14:19.980961633Z,false,0,ArticleAuthor(Username(jake),None,None,false))" location=com.softwaremill.realworld.articles.core.ArticlesService.update file=ArticlesService.scala line=62
+[32m+[0m article endpoints tests
+  [32m+[0m check article creation
+    [32m+[0m with bearer auth header
+      [32m+[0m return empty string fields error
+      [32m+[0m article creation - check conflict
+      [32m+[0m positive article creation
+    [32m+[0m with token auth header
+      [32m+[0m article creation - check conflict
+      [32m+[0m return empty string fields error
+      [32m+[0m positive article creation
+  [32m+[0m check articles get
+    [32m+[0m with bearer auth header
+      [32m+[0m article not exists
+      [32m+[0m get existing article
+    [32m+[0m with token auth header
+      [32m+[0m get existing article
+      [32m+[0m article not exists
+  [32m+[0m check articles list
+    [32m+[0m with token auth header
+      [32m+[0m validation failed on filter
+      [32m+[0m validation failed on pagination
+      [32m+[0m return empty list
+      [32m+[0m check filters
+      [32m+[0m check pagination
+      [32m+[0m list available articles
+    [32m+[0m with no header
+      [32m+[0m validation failed on filter
+      [32m+[0m validation failed on pagination
+      [32m+[0m return empty list
+      [32m+[0m check filters
+      [32m+[0m list available articles
+      [32m+[0m check pagination
+    [32m+[0m with bearer auth header
+      [32m+[0m validation failed on filter
+      [32m+[0m validation failed on pagination
+      [32m+[0m return empty list
+      [32m+[0m check filters
+      [32m+[0m check pagination
+      [32m+[0m list available articles
+  [32m+[0m check article deletion
+    [32m+[0m with token auth header
+      [32m+[0m positive article deletion
+    [32m+[0m with bearer auth header
+      [32m+[0m positive article deletion
+  [32m+[0m update article
+    [32m+[0m with token auth header
+      [32m+[0m return empty string fields error
+      [32m+[0m positive article update
+      [32m+[0m article update - check conflict
+    [32m+[0m with bearer auth header
+      [32m+[0m return empty string fields error
+      [32m+[0m article update - check conflict
+      [32m+[0m positive article update
+  [32m+[0m check articles feed
+    [32m+[0m with bearer auth header
+      [32m+[0m validation failed on pagination
+      [32m+[0m list available articles
+      [32m+[0m check pagination
+    [32m+[0m with token auth header
+      [32m+[0m validation failed on pagination
+      [32m+[0m check pagination
+      [32m+[0m list available articles
+194 tests passed. 0 tests failed. 0 tests ignored.
+
+Executed in 4 s 184 ms
+
+[info] Completed tests
+[success] elapsed time: 6 s, cache 100%, 40 disk cache hits

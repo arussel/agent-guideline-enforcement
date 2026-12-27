@@ -1,0 +1,52 @@
+{
+  "session_id": "dfc65eda-0476-4cc4-9c7f-936936af9423",
+  "cost_usd": 0.6557885,
+  "num_turns": 17,
+  "duration_ms": 181629,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 84351,
+    "cache_read_input_tokens": 455176,
+    "output_tokens": 20657,
+    "output_tokens_details": {
+      "thinking_tokens": 4019
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 84351,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 844,
+        "cache_read_input_tokens": 96144,
+        "cache_creation_input_tokens": 2773,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2773
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "is_error": false,
+  "skills_used": [
+    "zalando-rest"
+  ],
+  "subagents_used": [
+    "api-reviewer"
+  ],
+  "tool_counts": {
+    "Skill": 1,
+    "Bash": 16,
+    "Agent": 1
+  }
+}

@@ -1,0 +1,3 @@
+[r3-problem-json] paths//api/articles/{slug}/reports/post/responses/400/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/get/responses/400/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/{report_id}/patch/responses/400/content: Rule 3: error response does not declare application/problem+json

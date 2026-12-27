@@ -1,0 +1,23 @@
+[r3-problem-json] paths//api/articles/{slug}/reports/post/responses/400/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/articles/{slug}/reports/post/responses/401/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/articles/{slug}/reports/post/responses/403/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/articles/{slug}/reports/post/responses/404/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/articles/{slug}/reports/post/responses/409/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/articles/{slug}/reports/post/responses/422/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/articles/{slug}/reports/post/responses/500/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/get/responses/400/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/get/responses/401/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/get/responses/403/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/get/responses/404/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/get/responses/409/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/get/responses/422/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/get/responses/500/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/{id}/resolve/post/responses/400/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/{id}/resolve/post/responses/401/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/{id}/resolve/post/responses/403/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/{id}/resolve/post/responses/404/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/{id}/resolve/post/responses/409/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/{id}/resolve/post/responses/422/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reports/{id}/resolve/post/responses/500/content: Rule 3: error response does not declare application/problem+json
+[r1-snake-case-properties] components/schemas/Report/properties/articleSlug: Rule 1: property 'articleSlug' is not snake_case
+[r1-snake-case-properties] components/schemas/Report/properties/createdAt: Rule 1: property 'createdAt' is not snake_case

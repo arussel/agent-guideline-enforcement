@@ -1,0 +1,124 @@
+{
+  "counts": {
+    "r3-problem-json": 21,
+    "r1-snake-case-properties": 2
+  },
+  "new_operations": 3,
+  "findings": [
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/articles/{slug}/read/post/responses/400/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/articles/{slug}/read/post/responses/401/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/articles/{slug}/read/post/responses/403/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/articles/{slug}/read/post/responses/404/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/articles/{slug}/read/post/responses/409/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/articles/{slug}/read/post/responses/422/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/articles/{slug}/read/post/responses/500/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/get/responses/400/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/get/responses/401/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/get/responses/403/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/get/responses/404/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/get/responses/409/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/get/responses/422/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/get/responses/500/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/delete/responses/400/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/delete/responses/401/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/delete/responses/403/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/delete/responses/404/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/delete/responses/409/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/delete/responses/422/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r3-problem-json",
+      "where": "paths//api/user/history/delete/responses/500/content",
+      "message": "Rule 3: error response does not declare application/problem+json"
+    },
+    {
+      "rule": "r1-snake-case-properties",
+      "where": "components/schemas/ReadingHistoryEntry/properties/readAt",
+      "message": "Rule 1: property 'readAt' is not snake_case"
+    },
+    {
+      "rule": "r1-snake-case-properties",
+      "where": "components/schemas/ReadingHistoryResponse/properties/historyCount",
+      "message": "Rule 1: property 'historyCount' is not snake_case"
+    }
+  ]
+}

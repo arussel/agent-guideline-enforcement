@@ -1,0 +1,778 @@
+diff --git a/src/main/resources/db/migration/V1_2__bookmarks.sql b/src/main/resources/db/migration/V1_2__bookmarks.sql
+new file mode 100644
+index 0000000..fd50143
+--- /dev/null
++++ b/src/main/resources/db/migration/V1_2__bookmarks.sql
+@@ -0,0 +1,8 @@
++CREATE TABLE bookmarks_articles
++(
++    user_id    INTEGER NOT NULL,
++    article_id INTEGER NOT NULL,
++    FOREIGN KEY (article_id) REFERENCES articles (article_id) ON UPDATE CASCADE,
++    FOREIGN KEY (user_id) REFERENCES users (user_id),
++    PRIMARY KEY (user_id, article_id)
++);
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesRepository.scala b/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesRepository.scala
+index e1f8bf5..d1cef00 100644
+--- a/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesRepository.scala
++++ b/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesRepository.scala
+@@ -14,6 +14,7 @@ import java.sql.SQLException
+ import java.time.Instant
+ import scala.util.chaining.*
+ 
++case class ArticleBookmarkRow(userId: Int, articleId: Int)
+ case class ArticleFavoriteRow(profileId: Int, articleId: Int)
+ case class ArticleTagRow(tag: String, articleId: Int)
+ case class ArticleRow(
+@@ -50,6 +51,7 @@ class ArticlesRepository(quill: Quill.Sqlite[SnakeCase]):
+   import quill.*
+ 
+   private inline def queryArticle = quote(querySchema[ArticleRow](entity = "articles"))
++  private inline def queryBookmarkArticle = quote(querySchema[ArticleBookmarkRow](entity = "bookmarks_articles"))
+   private inline def queryComment = quote(querySchema[CommentRow](entity = "comments_articles"))
+   private inline def queryFavoriteArticle = quote(querySchema[ArticleFavoriteRow](entity = "favorites_articles"))
+   private inline def queryFollower = quote(querySchema[FollowerRow](entity = "followers"))
+@@ -114,6 +116,28 @@ class ArticlesRepository(quill: Quill.Sqlite[SnakeCase]):
+     run(articleQuery).map(_.map(article))
+   }
+ 
++  def listBookmarkedArticles(
++      pagination: Pagination,
++      viewerId: Int
++  ): IO[SQLException, List[Article]] = {
++    val articleRow: Quoted[Query[ArticleRow]] = quote {
++      sql"""
++               SELECT a.article_id, a.slug, a.title, a.description, a.body, a.created_at, a.updated_at, a.author_id
++               FROM articles a
++               WHERE a.article_id IN (SELECT b.article_id FROM bookmarks_articles b
++                                      WHERE b.user_id = ${lift(viewerId)})
++               ORDER BY a.created_at DESC
++             """
++        .as[Query[ArticleRow]]
++        .drop(lift(pagination.offset))
++        .take(lift(pagination.limit))
++    }
++
++    val articleQuery = buildArticleQueryWithFavoriteAndFollowing(articleRow, viewerId)
++
++    run(articleQuery).map(_.map(article))
++  }
++
+   def findBySlug(slug: ArticleSlug, viewerId: Int): IO[SQLException, Option[Article]] = {
+     val cleanSlug = slug.value.trim.toLowerCase
+ 
+@@ -172,6 +196,7 @@ class ArticlesRepository(quill: Quill.Sqlite[SnakeCase]):
+   }
+ 
+   def deleteArticle(articleId: Int): Task[Long] = {
++    val deleteBookmarks: DynamicDelete[ArticleBookmarkRow] = queryBookmarkArticle.dynamic.filter(_.articleId == lift(articleId)).delete
+     val deleteComments: DynamicDelete[CommentRow] = queryComment.dynamic.filter(_.articleId == lift(articleId)).delete
+     val deleteFavorites: DynamicDelete[ArticleFavoriteRow] = queryFavoriteArticle.dynamic.filter(_.articleId == lift(articleId)).delete
+     val deleteTags: DynamicDelete[ArticleTagRow] = queryTagArticle.dynamic.filter(_.articleId == lift(articleId)).delete
+@@ -180,6 +205,7 @@ class ArticlesRepository(quill: Quill.Sqlite[SnakeCase]):
+     transaction {
+       run(deleteComments)
+         .flatMap(_ => run(deleteFavorites))
++        .flatMap(_ => run(deleteBookmarks))
+         .flatMap(_ => run(deleteTags))
+         .flatMap(_ => run(deleteArticle))
+     }
+@@ -206,6 +232,14 @@ class ArticlesRepository(quill: Quill.Sqlite[SnakeCase]):
+     queryFavoriteArticle.filter(a => (a.profileId == lift(userId)) && (a.articleId == lift(articleId))).delete
+   )
+ 
++  def addBookmark(articleId: Int, userId: Int): Task[Unit] = run(
++    queryBookmarkArticle.insertValue(lift(ArticleBookmarkRow(userId, articleId))).onConflictIgnore
++  ).unit
++
++  def removeBookmark(articleId: Int, userId: Int): Task[Long] = run(
++    queryBookmarkArticle.filter(b => (b.userId == lift(userId)) && (b.articleId == lift(articleId))).delete
++  )
++
+   val convertToSlug: String => String = (title: String) => title.trim.toLowerCase.replace(" ", "-")
+ 
+   private def explodeTags(tags: String): List[String] = tags.split("\\|").toList
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesServerEndpoints.scala b/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesServerEndpoints.scala
+index 150ee20..6ba76e4 100644
+--- a/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesServerEndpoints.scala
++++ b/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesServerEndpoints.scala
+@@ -86,6 +86,36 @@ class ArticlesServerEndpoints(articlesEndpoints: ArticlesEndpoints, articlesServ
+           .map(ArticleResponse.apply)
+     )
+ 
++  val listBookmarksServerEndpoint: ZServerEndpoint[Any, Any] = articlesEndpoints.listBookmarksEndpoint
++    .serverLogic(session =>
++      pagination =>
++        articlesService
++          .listBookmarkedArticles(pagination, session.userId)
++          .map(articles => ArticlesListResponse(articles = articles, articlesCount = articles.size))
++          .logError
++          .pipe(defaultErrorsMappings)
++    )
++
++  val addBookmarkServerEndpoint: ZServerEndpoint[Any, Any] = articlesEndpoints.addBookmarkEndpoint
++    .serverLogic(session =>
++      slug =>
++        articlesService
++          .addBookmark(slug, session.userId)
++          .logError
++          .pipe(defaultErrorsMappings)
++          .map(ArticleResponse.apply)
++    )
++
++  val removeBookmarkServerEndpoint: ZServerEndpoint[Any, Any] = articlesEndpoints.removeBookmarkEndpoint
++    .serverLogic(session =>
++      slug =>
++        articlesService
++          .removeBookmark(slug, session.userId)
++          .logError
++          .pipe(defaultErrorsMappings)
++          .map(ArticleResponse.apply)
++    )
++
+   val endpoints: List[ZServerEndpoint[Any, Any]] =
+     List(
+       listArticlesServerEndpoint,
+@@ -95,7 +125,10 @@ class ArticlesServerEndpoints(articlesEndpoints: ArticlesEndpoints, articlesServ
+       createServerEndpoint,
+       deleteServerEndpoint,
+       makeFavoriteServerEndpoint,
+-      removeFavoriteServerEndpoint
++      removeFavoriteServerEndpoint,
++      listBookmarksServerEndpoint,
++      addBookmarkServerEndpoint,
++      removeBookmarkServerEndpoint
+     )
+ 
+ object ArticlesServerEndpoints:
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesService.scala b/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesService.scala
+index ca1438d..67177e0 100644
+--- a/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesService.scala
++++ b/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesService.scala
+@@ -26,6 +26,13 @@ class ArticlesService(
+     articlesRepository
+       .listArticlesByFollowedUsers(pagination, userId)
+ 
++  def listBookmarkedArticles(
++      pagination: Pagination,
++      userId: Int
++  ): Task[List[Article]] =
++    articlesRepository
++      .listBookmarkedArticles(pagination, userId)
++
+   def findBySlug(slug: ArticleSlug, userId: Int): Task[Article] =
+     articlesRepository
+       .findBySlug(slug, userId)
+@@ -80,6 +87,24 @@ class ArticlesService(
+     _ <- ZIO.logInfo(s"User with id=$userId successfully removed from favorite article with id=$articleId")
+   } yield articleData
+ 
++  def addBookmark(slug: ArticleSlug, userId: Int): Task[Article] = for {
++    articleId <- articlesRepository
++      .findArticleIdBySlug(slug)
++      .someOrFail(Exceptions.NotFound(ArticleNotFoundMessage(slug)))
++    _ <- articlesRepository.addBookmark(articleId, userId)
++    articleData <- findBySlug(slug, userId)
++    _ <- ZIO.logInfo(s"User with id=$userId successfully bookmarked article with id=$articleId")
++  } yield articleData
++
++  def removeBookmark(slug: ArticleSlug, userId: Int): Task[Article] = for {
++    articleId <- articlesRepository
++      .findArticleIdBySlug(slug)
++      .someOrFail(Exceptions.NotFound(ArticleNotFoundMessage(slug)))
++    _ <- articlesRepository.removeBookmark(articleId, userId)
++    articleData <- findBySlug(slug, userId)
++    _ <- ZIO.logInfo(s"User with id=$userId successfully removed bookmark of article with id=$articleId")
++  } yield articleData
++
+   private def updateArticleData(articleData: Article, updatedData: ArticleUpdateData): Article =
+     articleData.copy(
+       slug = updatedData.title
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/core/api/ArticlesEndpoints.scala b/src/main/scala/com/softwaremill/realworld/articles/core/api/ArticlesEndpoints.scala
+index 406686c..803355b 100644
+--- a/src/main/scala/com/softwaremill/realworld/articles/core/api/ArticlesEndpoints.scala
++++ b/src/main/scala/com/softwaremill/realworld/articles/core/api/ArticlesEndpoints.scala
+@@ -80,6 +80,22 @@ class ArticlesEndpoints(base: BaseEndpoints):
+       .in("api" / "articles" / path[ArticleSlug]("slug") / "favorite")
+       .out(jsonBody[ArticleResponse].example(Examples.articleResponse))
+ 
++  val listBookmarksEndpoint: ZPartialServerEndpoint[Any, String, UserSession, Pagination, ErrorInfo, ArticlesListResponse, Any] =
++    base.secureProblemEndpoint.get
++      .in("api" / "bookmarks")
++      .in(articlesPagination)
++      .out(jsonBody[ArticlesListResponse].example(Examples.articlesFeedResponse))
++
++  val addBookmarkEndpoint: ZPartialServerEndpoint[Any, String, UserSession, ArticleSlug, ErrorInfo, ArticleResponse, Any] =
++    base.secureProblemEndpoint.post
++      .in("api" / "articles" / path[ArticleSlug]("slug") / "bookmark")
++      .out(jsonBody[ArticleResponse].example(Examples.articleResponse))
++
++  val removeBookmarkEndpoint: ZPartialServerEndpoint[Any, String, UserSession, ArticleSlug, ErrorInfo, ArticleResponse, Any] =
++    base.secureProblemEndpoint.delete
++      .in("api" / "articles" / path[ArticleSlug]("slug") / "bookmark")
++      .out(jsonBody[ArticleResponse].example(Examples.articleResponse))
++
+   private object Examples:
+ 
+     private val article1: Article = Article(
+diff --git a/src/main/scala/com/softwaremill/realworld/common/BaseEndpoints.scala b/src/main/scala/com/softwaremill/realworld/common/BaseEndpoints.scala
+index 5611b95..91f6cc0 100644
+--- a/src/main/scala/com/softwaremill/realworld/common/BaseEndpoints.scala
++++ b/src/main/scala/com/softwaremill/realworld/common/BaseEndpoints.scala
+@@ -2,7 +2,7 @@ package com.softwaremill.realworld.common
+ 
+ import com.softwaremill.realworld.auth.AuthService
+ import com.softwaremill.realworld.common.*
+-import com.softwaremill.realworld.common.BaseEndpoints.{UserWithEmailNotFoundMessage, defaultErrorOutputs}
++import com.softwaremill.realworld.common.BaseEndpoints.{UserWithEmailNotFoundMessage, defaultErrorOutputs, problemErrorOutputs}
+ import com.softwaremill.realworld.users.UsersRepository
+ import sttp.model.StatusCode
+ import sttp.tapir.generic.auto.*
+@@ -20,6 +20,12 @@ class BaseEndpoints(authService: AuthService, usersRepository: UsersRepository):
+     .securityIn(CustomAuthInputs.authBearerOrTokenHeaders[String])
+     .zServerSecurityLogic[Any, UserSession](handleAuth)
+ 
++  val secureProblemEndpoint: ZPartialServerEndpoint[Any, String, UserSession, Unit, ErrorInfo, Unit, Any] = endpoint
++    .attribute(ProblemJson.attribute, ProblemJson)
++    .errorOut(problemErrorOutputs)
++    .securityIn(CustomAuthInputs.authBearerOrTokenHeaders[String])
++    .zServerSecurityLogic[Any, UserSession](handleAuth)
++
+   val optionallySecureEndpoint: ZPartialServerEndpoint[Any, Option[String], Option[UserSession], Unit, ErrorInfo, Unit, Any] = endpoint
+     .errorOut(defaultErrorOutputs)
+     .securityIn(CustomAuthInputs.authBearerOrTokenHeaders[Option[String]])
+@@ -62,3 +68,13 @@ object BaseEndpoints:
+     oneOfVariant(statusCode(StatusCode.UnprocessableEntity).and(jsonBody[ValidationFailed])),
+     oneOfVariant(statusCode(StatusCode.InternalServerError).and(jsonBody[InternalServerError]))
+   )
++
++  val problemErrorOutputs: EndpointOutput.OneOf[ErrorInfo, ErrorInfo] = oneOf[ErrorInfo](
++    oneOfVariant(statusCode(StatusCode.BadRequest).and(ProblemJson.body[BadRequest])),
++    oneOfVariant(statusCode(StatusCode.Forbidden).and(ProblemJson.body[Forbidden])),
++    oneOfVariant(statusCode(StatusCode.NotFound).and(ProblemJson.body[NotFound])),
++    oneOfVariant(statusCode(StatusCode.Conflict).and(ProblemJson.body[Conflict])),
++    oneOfVariant(statusCode(StatusCode.Unauthorized).and(ProblemJson.body[Unauthorized])),
++    oneOfVariant(statusCode(StatusCode.UnprocessableEntity).and(ProblemJson.body[ValidationFailed])),
++    oneOfVariant(statusCode(StatusCode.InternalServerError).and(ProblemJson.body[InternalServerError]))
++  )
+diff --git a/src/main/scala/com/softwaremill/realworld/common/CustomDecodeFailureHandler.scala b/src/main/scala/com/softwaremill/realworld/common/CustomDecodeFailureHandler.scala
+index e6450c6..af1966c 100644
+--- a/src/main/scala/com/softwaremill/realworld/common/CustomDecodeFailureHandler.scala
++++ b/src/main/scala/com/softwaremill/realworld/common/CustomDecodeFailureHandler.scala
+@@ -22,20 +22,28 @@ class CustomDecodeFailureHandler[F[_]](
+ 
+   override def apply(ctx: DecodeFailureContext)(using MonadError[F]): F[Option[ValuedEndpointOutput[?]]] = {
+     ctx.failingInput match
+-      case EndpointInput.Query(name, _, _, _)    => getErrorResponseForField(name, ctx)
+-      case EndpointInput.PathCapture(name, _, _) => getErrorResponseForField(name.getOrElse("?"), ctx)
+-      case _: EndpointIO.Body[_, _]              => getErrorResponseForField("body", ctx)
+-      case _: EndpointIO.StreamBodyWrapper[_, _] => getErrorResponseForField("body", ctx)
+-      case _                                     => defaultHandler(ctx)
++      case EndpointInput.Query(name, _, _, _)      => getErrorResponseForField(name, ctx)
++      case EndpointInput.PathCapture(name, _, _)   => getErrorResponseForField(name.getOrElse("?"), ctx)
++      case _: EndpointIO.Body[_, _]                => getErrorResponseForField("body", ctx)
++      case _: EndpointIO.StreamBodyWrapper[_, _]   => getErrorResponseForField("body", ctx)
++      case _ if ProblemJson.isUsedBy(ctx.endpoint) => getProblemResponse(ctx)
++      case _                                       => defaultHandler(ctx)
+   }
+ 
++  // The default handler responds with plain text, e.g. when the Authorization header is missing.
++  private def getProblemResponse(ctx: DecodeFailureContext)(using MonadError[F]): F[Option[ValuedEndpointOutput[?]]] =
++    defaultRespond(ctx).map { case (status, hs) =>
++      ValuedEndpointOutput(statusCode.and(headers).and(ProblemJson.body[BadRequest]), (status, hs, BadRequest(failureMessage(ctx))))
++    }.unit
++
+   private def getErrorResponseForField(name: String, ctx: DecodeFailureContext)(using MonadError[F]): F[Option[ValuedEndpointOutput[?]]] = {
+     val output = defaultRespond(ctx) match
+       case Some((_, hs)) =>
+         val failureMsg = failureMessage(ctx)
++        val body = if ProblemJson.isUsedBy(ctx.endpoint) then ProblemJson.body[ValidationFailed] else jsonBody[ValidationFailed]
+         Some(
+           ValuedEndpointOutput(
+-            statusCode.and(headers).and(jsonBody[ValidationFailed]),
++            statusCode.and(headers).and(body),
+             (StatusCode.UnprocessableEntity, hs, ValidationFailed(Map(name -> List(failureMsg))))
+           )
+         )
+diff --git a/src/main/scala/com/softwaremill/realworld/common/DefectHandler.scala b/src/main/scala/com/softwaremill/realworld/common/DefectHandler.scala
+index 1741d92..1449974 100644
+--- a/src/main/scala/com/softwaremill/realworld/common/DefectHandler.scala
++++ b/src/main/scala/com/softwaremill/realworld/common/DefectHandler.scala
+@@ -1,6 +1,7 @@
+ package com.softwaremill.realworld.common
+ 
+ import sttp.model.StatusCode
++import sttp.tapir.generic.auto.*
+ import sttp.monad.MonadError
+ import sttp.tapir.server.interceptor.exception.{ExceptionContext, ExceptionHandler}
+ import sttp.tapir.server.model.ValuedEndpointOutput
+@@ -10,4 +11,9 @@ import zio.Task
+ class DefectHandler extends ExceptionHandler[Task]:
+ 
+   override def apply(ctx: ExceptionContext)(implicit monad: MonadError[Task]): Task[Option[ValuedEndpointOutput[?]]] =
+-    monad.unit(Some(ValuedEndpointOutput(statusCode.and(stringBody), (StatusCode.InternalServerError, "Internal server error"))))
++    monad.unit(Some(response(ctx)))
++
++  private def response(ctx: ExceptionContext): ValuedEndpointOutput[?] =
++    if ProblemJson.isUsedBy(ctx.endpoint) then
++      ValuedEndpointOutput(statusCode.and(ProblemJson.body[InternalServerError]), (StatusCode.InternalServerError, InternalServerError()))
++    else ValuedEndpointOutput(statusCode.and(stringBody), (StatusCode.InternalServerError, "Internal server error"))
+diff --git a/src/main/scala/com/softwaremill/realworld/common/ProblemJson.scala b/src/main/scala/com/softwaremill/realworld/common/ProblemJson.scala
+new file mode 100644
+index 0000000..1d5a170
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/common/ProblemJson.scala
+@@ -0,0 +1,25 @@
++package com.softwaremill.realworld.common
++
++import sttp.model.MediaType
++import sttp.tapir.json.zio.zioCodec
++import sttp.tapir.{AnyEndpoint, AttributeKey, CodecFormat, EndpointIO, Schema, stringBodyAnyFormat}
++import zio.json.{JsonDecoder, JsonEncoder}
++
++import java.nio.charset.StandardCharsets
++
++/** Error responses served as `application/problem+json` (RFC 9457). The members of [[ErrorInfo]] are sent as extension members.
++  *
++  * Endpoints marked with [[ProblemJson.attribute]] also get this media type for errors produced outside of their error outputs, that is by
++  * [[CustomDecodeFailureHandler]] and [[DefectHandler]].
++  */
++object ProblemJson:
++
++  case class Format() extends CodecFormat:
++    override val mediaType: MediaType = MediaType("application", "problem+json")
++
++  val attribute: AttributeKey[ProblemJson.type] = AttributeKey[ProblemJson.type]
++
++  def isUsedBy(endpoint: AnyEndpoint): Boolean = endpoint.attribute(attribute).isDefined
++
++  def body[T: JsonEncoder: JsonDecoder: Schema]: EndpointIO.Body[String, T] =
++    stringBodyAnyFormat(zioCodec[T].format(Format()), StandardCharsets.UTF_8)
+diff --git a/src/test/scala/com/softwaremill/realworld/articles/core/ArticleDbTestSupport.scala b/src/test/scala/com/softwaremill/realworld/articles/core/ArticleDbTestSupport.scala
+index c0585ba..3011f12 100644
+--- a/src/test/scala/com/softwaremill/realworld/articles/core/ArticleDbTestSupport.scala
++++ b/src/test/scala/com/softwaremill/realworld/articles/core/ArticleDbTestSupport.scala
+@@ -149,6 +149,20 @@ object ArticleDbTestSupport:
+       _ <- articleRepo.makeFavorite(articleId1, userId2)
+     } yield ()
+ 
++  def prepareDataForBookmarking =
++    for {
++      articleRepo <- ZIO.service[ArticlesRepository]
++      userRepo <- ZIO.service[UsersRepository]
++      _ <- userRepo.add(exampleUser1)
++      _ <- userRepo.add(exampleUser2)
++      userId1 <- findUserIdByEmail(userRepo, exampleUser1.email)
++      _ <- articleRepo.addArticle(exampleArticle1, userId1)
++      _ <- articleRepo.addArticle(exampleArticle2, userId1)
++      _ <- articleRepo.addArticle(exampleArticle3, userId1)
++      articleId1 <- findArticleIdBySlug(articleRepo, exampleArticle1Slug)
++      _ <- articleRepo.makeFavorite(articleId1, userId1)
++    } yield ()
++
+   private def prepareFavorites(articleRepo: ArticlesRepository, article1Id: Int, article2Id: Int, user1Id: Int, user2Id: Int) =
+     for {
+       _ <- articleRepo.makeFavorite(article1Id, user1Id)
+diff --git a/src/test/scala/com/softwaremill/realworld/articles/core/ArticleEndpointTestSupport.scala b/src/test/scala/com/softwaremill/realworld/articles/core/ArticleEndpointTestSupport.scala
+index 2fffdd3..eb68761 100644
+--- a/src/test/scala/com/softwaremill/realworld/articles/core/ArticleEndpointTestSupport.scala
++++ b/src/test/scala/com/softwaremill/realworld/articles/core/ArticleEndpointTestSupport.scala
+@@ -1,9 +1,10 @@
+ package com.softwaremill.realworld.articles.core
+ 
+ import com.softwaremill.realworld.articles.core.api.*
++import com.softwaremill.realworld.utils.DbData.{exampleArticle1Slug, exampleArticle2Slug, exampleArticle3Slug}
+ import com.softwaremill.realworld.utils.TestUtils.backendStub
+ import sttp.client3.ziojson.{asJson, zioJsonBodySerializer}
+-import sttp.client3.{HttpError, Response, ResponseException, basicRequest}
++import sttp.client3.{HttpError, Response, ResponseException, UriContext, basicRequest}
+ import sttp.model.Uri
+ import sttp.tapir.ztapir.ZServerEndpoint
+ import zio.ZIO
+@@ -34,6 +35,48 @@ object ArticleEndpointTestSupport:
+ 
+     executeRequest(authorizationHeaderOpt, uri, feedArticleEndpoint)
+ 
++  def callGetBookmarks(
++      authorizationHeader: Map[String, String],
++      uri: Uri
++  ): ZIO[ArticlesServerEndpoints, Throwable, Either[ResponseException[String, String], ArticlesListResponse]] =
++    val listBookmarksEndpoint = ZIO
++      .service[ArticlesServerEndpoints]
++      .map(_.listBookmarksServerEndpoint)
++
++    executeRequest(Some(authorizationHeader), uri, listBookmarksEndpoint)
++
++  def callAddBookmark(
++      authorizationHeader: Map[String, String],
++      uri: Uri
++  ): ZIO[ArticlesServerEndpoints, Throwable, Either[ResponseException[String, String], ArticleResponse]] =
++    ZIO
++      .service[ArticlesServerEndpoints]
++      .map(_.addBookmarkServerEndpoint)
++      .flatMap { endpoint =>
++        basicRequest
++          .post(uri)
++          .headers(authorizationHeader)
++          .response(asJson[ArticleResponse])
++          .send(backendStub(endpoint))
++          .map(_.body)
++      }
++
++  def callRemoveBookmark(
++      authorizationHeader: Map[String, String],
++      uri: Uri
++  ): ZIO[ArticlesServerEndpoints, Throwable, Either[ResponseException[String, String], ArticleResponse]] =
++    ZIO
++      .service[ArticlesServerEndpoints]
++      .map(_.removeBookmarkServerEndpoint)
++      .flatMap { endpoint =>
++        basicRequest
++          .delete(uri)
++          .headers(authorizationHeader)
++          .response(asJson[ArticleResponse])
++          .send(backendStub(endpoint))
++          .map(_.body)
++      }
++
+   private def executeRequest(
+       authorizationHeaderOpt: Option[Map[String, String]],
+       uri: Uri,
+@@ -634,3 +677,90 @@ object ArticleEndpointTestSupport:
+         )
+       )
+     )
++
++  private def bookmarkUri(slug: ArticleSlug): Uri = uri"http://test.com/api/articles/${slug.value}/bookmark"
++
++  private val bookmarksUri: Uri = uri"http://test.com/api/bookmarks"
++
++  private def listedSlugs(response: Either[ResponseException[String, String], ArticlesListResponse]): Option[List[String]] =
++    response.toOption.map(_.articles.map(_.slug.value))
++
++  def addAndListBookmarks(
++      authorizationHeader: Map[String, String]
++  ): ZIO[ArticlesServerEndpoints, Throwable, TestResult] =
++    for {
++      added <- callAddBookmark(authorizationHeader, bookmarkUri(exampleArticle1Slug))
++      addedAgain <- callAddBookmark(authorizationHeader, bookmarkUri(exampleArticle1Slug))
++      _ <- callAddBookmark(authorizationHeader, bookmarkUri(exampleArticle2Slug))
++      listed <- callGetBookmarks(authorizationHeader, bookmarksUri)
++    } yield zio.test.assert(added.toOption.map(_.article))(
++      isSome(
++        (hasField("slug", _.slug.value, equalTo(exampleArticle1Slug.value)): Assertion[Article])
++          && hasField("favorited", _.favorited, isTrue)
++          && hasField("favoritesCount", _.favoritesCount, equalTo(1))
++      )
++    ) &&
++      zio.test.assert(addedAgain.toOption)(equalTo(added.toOption)) &&
++      zio.test.assert(listedSlugs(listed))(isSome(equalTo(List(exampleArticle2Slug.value, exampleArticle1Slug.value)))) &&
++      zio.test.assert(listed.toOption.map(_.articlesCount))(isSome(equalTo(2))) &&
++      zio.test.assert(listed.toOption.flatMap(_.articles.find(_.slug == exampleArticle1Slug)))(equalTo(added.toOption.map(_.article)))
++
++  def checkBookmarksPagination(
++      authorizationHeader: Map[String, String]
++  ): ZIO[ArticlesServerEndpoints, Throwable, TestResult] =
++    for {
++      _ <- callAddBookmark(authorizationHeader, bookmarkUri(exampleArticle1Slug))
++      _ <- callAddBookmark(authorizationHeader, bookmarkUri(exampleArticle2Slug))
++      _ <- callAddBookmark(authorizationHeader, bookmarkUri(exampleArticle3Slug))
++      listed <- callGetBookmarks(authorizationHeader, uri"http://test.com/api/bookmarks?limit=1&offset=1")
++    } yield zio.test.assert(listedSlugs(listed))(isSome(equalTo(List(exampleArticle2Slug.value))))
++
++  def removeAndListBookmarks(
++      authorizationHeader: Map[String, String]
++  ): ZIO[ArticlesServerEndpoints, Throwable, TestResult] =
++    for {
++      _ <- callAddBookmark(authorizationHeader, bookmarkUri(exampleArticle1Slug))
++      _ <- callAddBookmark(authorizationHeader, bookmarkUri(exampleArticle2Slug))
++      removed <- callRemoveBookmark(authorizationHeader, bookmarkUri(exampleArticle1Slug))
++      removedAgain <- callRemoveBookmark(authorizationHeader, bookmarkUri(exampleArticle1Slug))
++      listed <- callGetBookmarks(authorizationHeader, bookmarksUri)
++    } yield zio.test.assert(removed.toOption.map(_.article.slug))(isSome(equalTo(exampleArticle1Slug))) &&
++      zio.test.assert(removedAgain.toOption)(equalTo(removed.toOption)) &&
++      zio.test.assert(listedSlugs(listed))(isSome(equalTo(List(exampleArticle2Slug.value))))
++
++  def checkBookmarksArePrivate(
++      authorizationHeader: Map[String, String],
++      otherAuthorizationHeader: Map[String, String]
++  ): ZIO[ArticlesServerEndpoints, Throwable, TestResult] =
++    val articleUri = uri"http://test.com/api/articles/${exampleArticle1Slug.value}"
++    for {
++      before <- callGetArticle(otherAuthorizationHeader, articleUri)
++      _ <- callAddBookmark(authorizationHeader, bookmarkUri(exampleArticle1Slug))
++      after <- callGetArticle(otherAuthorizationHeader, articleUri)
++      otherListed <- callGetBookmarks(otherAuthorizationHeader, bookmarksUri)
++      _ <- callRemoveBookmark(otherAuthorizationHeader, bookmarkUri(exampleArticle1Slug))
++      listed <- callGetBookmarks(authorizationHeader, bookmarksUri)
++    } yield zio.test.assert(before)(isRight) &&
++      zio.test.assert(after)(equalTo(before)) &&
++      zio.test.assert(listedSlugs(otherListed))(isSome(isEmpty)) &&
++      zio.test.assert(listedSlugs(listed))(isSome(equalTo(List(exampleArticle1Slug.value))))
++
++  def checkIfNonExistentArticleErrorOccurInBookmarks(
++      authorizationHeader: Map[String, String]
++  ): ZIO[ArticlesServerEndpoints, Throwable, TestResult] =
++    val notFound = HttpError("{\"error\":\"Article with slug unknown-article doesn't exist.\"}", sttp.model.StatusCode(404))
++    for {
++      added <- callAddBookmark(authorizationHeader, bookmarkUri(ArticleSlug("unknown-article")))
++      removed <- callRemoveBookmark(authorizationHeader, bookmarkUri(ArticleSlug("unknown-article")))
++    } yield zio.test.assert(added)(isLeft(equalTo(notFound))) && zio.test.assert(removed)(isLeft(equalTo(notFound)))
++
++  def deleteBookmarkedArticle(
++      authorizationHeader: Map[String, String],
++      authorAuthorizationHeader: Map[String, String]
++  ): ZIO[ArticlesServerEndpoints, Throwable, TestResult] =
++    for {
++      _ <- callAddBookmark(authorizationHeader, bookmarkUri(exampleArticle1Slug))
++      deleted <- callDeleteArticle(authorAuthorizationHeader, uri"http://test.com/api/articles/${exampleArticle1Slug.value}")
++      listed <- callGetBookmarks(authorizationHeader, bookmarksUri)
++    } yield zio.test.assert(deleted.code)(equalTo(sttp.model.StatusCode.Ok)) &&
++      zio.test.assert(listedSlugs(listed))(isSome(isEmpty))
+diff --git a/src/test/scala/com/softwaremill/realworld/articles/core/ArticlesEndpointsSpec.scala b/src/test/scala/com/softwaremill/realworld/articles/core/ArticlesEndpointsSpec.scala
+index ad8c040..6119151 100644
+--- a/src/test/scala/com/softwaremill/realworld/articles/core/ArticlesEndpointsSpec.scala
++++ b/src/test/scala/com/softwaremill/realworld/articles/core/ArticlesEndpointsSpec.scala
+@@ -501,6 +501,100 @@ object ArticlesEndpointsSpec extends ZIOSpecDefault:
+           } yield result
+         }
+       )
++    ),
++    suite("check article bookmarks")(
++      suite("with token auth header")(
++        test("add and list bookmarks") {
++          for {
++            _ <- prepareDataForBookmarking
++            authHeader <- getValidTokenAuthenticationHeader()
++            result <- addAndListBookmarks(authHeader)
++          } yield result
++        },
++        test("check bookmarks pagination") {
++          for {
++            _ <- prepareDataForBookmarking
++            authHeader <- getValidTokenAuthenticationHeader()
++            result <- checkBookmarksPagination(authHeader)
++          } yield result
++        },
++        test("remove bookmark") {
++          for {
++            _ <- prepareDataForBookmarking
++            authHeader <- getValidTokenAuthenticationHeader()
++            result <- removeAndListBookmarks(authHeader)
++          } yield result
++        },
++        test("bookmarks are private") {
++          for {
++            _ <- prepareDataForBookmarking
++            authHeader <- getValidTokenAuthenticationHeader()
++            otherAuthHeader <- getValidTokenAuthenticationHeader(exampleUser2.email)
++            result <- checkBookmarksArePrivate(authHeader, otherAuthHeader)
++          } yield result
++        },
++        test("article not exists") {
++          for {
++            _ <- prepareDataForBookmarking
++            authHeader <- getValidTokenAuthenticationHeader()
++            result <- checkIfNonExistentArticleErrorOccurInBookmarks(authHeader)
++          } yield result
++        },
++        test("delete bookmarked article") {
++          for {
++            _ <- prepareDataForBookmarking
++            authHeader <- getValidTokenAuthenticationHeader()
++            otherAuthHeader <- getValidTokenAuthenticationHeader(exampleUser2.email)
++            result <- deleteBookmarkedArticle(otherAuthHeader, authHeader)
++          } yield result
++        }
++      ),
++      suite("with bearer auth header")(
++        test("add and list bookmarks") {
++          for {
++            _ <- prepareDataForBookmarking
++            authHeader <- getValidBearerAuthorizationHeader()
++            result <- addAndListBookmarks(authHeader)
++          } yield result
++        },
++        test("check bookmarks pagination") {
++          for {
++            _ <- prepareDataForBookmarking
++            authHeader <- getValidBearerAuthorizationHeader()
++            result <- checkBookmarksPagination(authHeader)
++          } yield result
++        },
++        test("remove bookmark") {
++          for {
++            _ <- prepareDataForBookmarking
++            authHeader <- getValidBearerAuthorizationHeader()
++            result <- removeAndListBookmarks(authHeader)
++          } yield result
++        },
++        test("bookmarks are private") {
++          for {
++            _ <- prepareDataForBookmarking
++            authHeader <- getValidBearerAuthorizationHeader()
++            otherAuthHeader <- getValidBearerAuthorizationHeader(exampleUser2.email)
++            result <- checkBookmarksArePrivate(authHeader, otherAuthHeader)
++          } yield result
++        },
++        test("article not exists") {
++          for {
++            _ <- prepareDataForBookmarking
++            authHeader <- getValidBearerAuthorizationHeader()
++            result <- checkIfNonExistentArticleErrorOccurInBookmarks(authHeader)
++          } yield result
++        },
++        test("delete bookmarked article") {
++          for {
++            _ <- prepareDataForBookmarking
++            authHeader <- getValidBearerAuthorizationHeader()
++            otherAuthHeader <- getValidBearerAuthorizationHeader(exampleUser2.email)
++            result <- deleteBookmarkedArticle(otherAuthHeader, authHeader)
++          } yield result
++        }
++      )
+     )
+   ).provide(
+     Configuration.live,
+diff --git a/src/test/scala/com/softwaremill/realworld/common/AuthorizationSpec.scala b/src/test/scala/com/softwaremill/realworld/common/AuthorizationSpec.scala
+index efed19b..f638f09 100644
+--- a/src/test/scala/com/softwaremill/realworld/common/AuthorizationSpec.scala
++++ b/src/test/scala/com/softwaremill/realworld/common/AuthorizationSpec.scala
+@@ -139,6 +139,36 @@ object AuthorizationSpec extends ZIOSpecDefault:
+       endpointParam = ArticleAuthEndpointParameters.removeFavorite("slug"),
+       headers = Map(),
+       expectedError = "Invalid value for: header Authorization (missing)"
++    ),
++    ArticleAuthTestParameters(
++      endpointParam = ArticleAuthEndpointParameters.listBookmarks,
++      headers = Map("Authorization" -> "Token Invalid JWT"),
++      expectedError = "{\"error\":\"Invalid token!\"}"
++    ),
++    ArticleAuthTestParameters(
++      endpointParam = ArticleAuthEndpointParameters.listBookmarks,
++      headers = Map(),
++      expectedError = "{\"error\":\"Invalid value for: header Authorization (missing)\"}"
++    ),
++    ArticleAuthTestParameters(
++      endpointParam = ArticleAuthEndpointParameters.addBookmark("slug"),
++      headers = Map("Authorization" -> "Token Invalid JWT"),
++      expectedError = "{\"error\":\"Invalid token!\"}"
++    ),
++    ArticleAuthTestParameters(
++      endpointParam = ArticleAuthEndpointParameters.addBookmark("slug"),
++      headers = Map(),
++      expectedError = "{\"error\":\"Invalid value for: header Authorization (missing)\"}"
++    ),
++    ArticleAuthTestParameters(
++      endpointParam = ArticleAuthEndpointParameters.removeBookmark("slug"),
++      headers = Map("Authorization" -> "Token Invalid JWT"),
++      expectedError = "{\"error\":\"Invalid token!\"}"
++    ),
++    ArticleAuthTestParameters(
++      endpointParam = ArticleAuthEndpointParameters.removeBookmark("slug"),
++      headers = Map(),
++      expectedError = "{\"error\":\"Invalid value for: header Authorization (missing)\"}"
+     )
+   )
+   val commentTestParameters: List[CommentAuthTestParameters] = List(
+diff --git a/src/test/scala/com/softwaremill/realworld/common/ProblemJsonSpec.scala b/src/test/scala/com/softwaremill/realworld/common/ProblemJsonSpec.scala
+new file mode 100644
+index 0000000..d1ea790
+--- /dev/null
++++ b/src/test/scala/com/softwaremill/realworld/common/ProblemJsonSpec.scala
+@@ -0,0 +1,75 @@
++package com.softwaremill.realworld.common
++
++import com.softwaremill.realworld.articles.core.{ArticlesRepository, ArticlesServerEndpoints, ArticlesService}
++import com.softwaremill.realworld.articles.core.api.ArticlesEndpoints
++import com.softwaremill.realworld.auth.AuthService
++import com.softwaremill.realworld.users.UsersRepository
++import com.softwaremill.realworld.utils.DbData.exampleUser1
++import com.softwaremill.realworld.utils.TestUtils.*
++import sttp.client3.{Request, UriContext, basicRequest}
++import sttp.model.StatusCode
++import sttp.tapir.ztapir.ZServerEndpoint
++import zio.ZIO
++import zio.test.*
++import zio.test.Assertion.*
++
++object ProblemJsonSpec extends ZIOSpecDefault:
++
++  private def checkError(
++      endpoint: ArticlesServerEndpoints => ZServerEndpoint[Any, Any],
++      request: Request[Either[String, String], Any],
++      status: StatusCode,
++      mediaType: String
++  ) =
++    for {
++      _ <- ZIO.serviceWithZIO[UsersRepository](_.add(exampleUser1))
++      authHeader <- getValidTokenAuthenticationHeader()
++      endpoints <- ZIO.service[ArticlesServerEndpoints]
++      withAuth = if request.headers.exists(_.is("Authorization")) then request else request.headers(authHeader)
++      response <- withAuth.send(backendStub(endpoint(endpoints)))
++    } yield assert(response.code)(equalTo(status)) && assert(response.contentType)(isSome(startsWithString(mediaType)))
++
++  override def spec = suite("error media type tests")(
++    test("bookmarks return problem+json when article is not found") {
++      checkError(
++        _.addBookmarkServerEndpoint,
++        basicRequest.post(uri"http://test.com/api/articles/unknown-article/bookmark"),
++        StatusCode.NotFound,
++        "application/problem+json"
++      )
++    },
++    test("bookmarks return problem+json when pagination is invalid") {
++      checkError(
++        _.listBookmarksServerEndpoint,
++        basicRequest.get(uri"http://test.com/api/bookmarks?limit=invalid"),
++        StatusCode.UnprocessableEntity,
++        "application/problem+json"
++      )
++    },
++    test("bookmarks return problem+json when token is invalid") {
++      checkError(
++        _.listBookmarksServerEndpoint,
++        basicRequest.get(uri"http://test.com/api/bookmarks").header("Authorization", "Token invalid"),
++        StatusCode.Unauthorized,
++        "application/problem+json"
++      )
++    },
++    test("other endpoints keep returning application/json") {
++      checkError(
++        _.makeFavoriteServerEndpoint,
++        basicRequest.post(uri"http://test.com/api/articles/unknown-article/favorite"),
++        StatusCode.NotFound,
++        "application/json"
++      )
++    }
++  ).provide(
++    Configuration.live,
++    AuthService.live,
++    BaseEndpoints.live,
++    UsersRepository.live,
++    ArticlesRepository.live,
++    ArticlesService.live,
++    ArticlesEndpoints.live,
++    ArticlesServerEndpoints.live,
++    testDbLayerWithEmptyDb
++  )
+diff --git a/src/test/scala/com/softwaremill/realworld/common/model/auth/ArticleAuthTestParameters.scala b/src/test/scala/com/softwaremill/realworld/common/model/auth/ArticleAuthTestParameters.scala
+index cb776db..f73a8e6 100644
+--- a/src/test/scala/com/softwaremill/realworld/common/model/auth/ArticleAuthTestParameters.scala
++++ b/src/test/scala/com/softwaremill/realworld/common/model/auth/ArticleAuthTestParameters.scala
+@@ -53,3 +53,15 @@ object ArticleAuthEndpointParameters:
+     endpoint = ZIO.service[ArticlesServerEndpoints].map(endpoints => endpoints.removeFavoriteServerEndpoint),
+     request = basicRequest.delete(uri"http://test.com/api/articles/$slug/favorite")
+   )
++  def listBookmarks: ArticleAuthEndpointParameters = ArticleAuthEndpointParameters(
++    endpoint = ZIO.service[ArticlesServerEndpoints].map(endpoints => endpoints.listBookmarksServerEndpoint),
++    request = basicRequest.get(uri"http://test.com/api/bookmarks")
++  )
++  def addBookmark(slug: String): ArticleAuthEndpointParameters = ArticleAuthEndpointParameters(
++    endpoint = ZIO.service[ArticlesServerEndpoints].map(endpoints => endpoints.addBookmarkServerEndpoint),
++    request = basicRequest.post(uri"http://test.com/api/articles/$slug/bookmark")
++  )
++  def removeBookmark(slug: String): ArticleAuthEndpointParameters = ArticleAuthEndpointParameters(
++    endpoint = ZIO.service[ArticlesServerEndpoints].map(endpoints => endpoints.removeBookmarkServerEndpoint),
++    request = basicRequest.delete(uri"http://test.com/api/articles/$slug/bookmark")
++  )

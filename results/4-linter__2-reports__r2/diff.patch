@@ -1,0 +1,1147 @@
+diff --git a/README.md b/README.md
+index f9791a3..a99c69b 100644
+--- a/README.md
++++ b/README.md
+@@ -38,7 +38,7 @@ The `common` package contains auxiliary structures that are used in the project.
+ The `db` package has the necessary data to operate the database.
+ The `auth` package contains the tools needed to authorize the user.
+ 
+-The `articles` package consist of 3 smaller submodules: `core`, `comments` and `users`.
++The `articles` package consist of 4 smaller submodules: `core`, `comments`, `reports` and `tags`.
+ Each of them has a similar structure. They contain specific endpoints, service them using services and communicate with the database using repositories.
+ These packages include domain classes and clearly separated api layer that contains "the contract", i.e. the endpoint descriptions, without logic.
+ 
+@@ -73,6 +73,18 @@ articles
+ │   ├── ArticlesRepository
+ │   ├── ArticlesServerEndpoints
+ │   └── ArticlesService
++├── reports
++│   ├── api
++│   │   ├── ReportCreateData
++│   │   ├── ReportCreateRequest
++│   │   ├── ReportResponse
++│   │   ├── ReportsEndpoints
++│   │   └── ReportsListResponse
++│   ├── Report
++│   ├── ReportReason
++│   ├── ReportsRepository
++│   ├── ReportsServerEndpoints
++│   └── ReportsService
+ └── tags
+     ├── api
+     │   ├── TagsEndpoints
+@@ -91,7 +103,8 @@ common
+ ├── ErrorMapper
+ ├── Exceptions
+ ├── NoneAsNullOptionEncoder
+-└── Pagination
++├── Pagination
++└── ProblemDetails
+ db
+ ├── Db
+ ├── DbConfig
+diff --git a/src/main/resources/db/migration/V1_2__article_reports.sql b/src/main/resources/db/migration/V1_2__article_reports.sql
+new file mode 100644
+index 0000000..cac2293
+--- /dev/null
++++ b/src/main/resources/db/migration/V1_2__article_reports.sql
+@@ -0,0 +1,10 @@
++CREATE TABLE reports_articles
++(
++    report_id   INTEGER PRIMARY KEY,
++    article_id  INTEGER NOT NULL REFERENCES articles (article_id) ON UPDATE CASCADE,
++    reporter_id INTEGER NOT NULL REFERENCES users (user_id),
++    reason      TEXT    NOT NULL CHECK (reason IN ('spam', 'abuse', 'other')),
++    comment     TEXT,
++    created_at  INTEGER NOT NULL,
++    resolved_at INTEGER
++)
+diff --git a/src/main/scala/com/softwaremill/realworld/Endpoints.scala b/src/main/scala/com/softwaremill/realworld/Endpoints.scala
+index 89aa253..1588d51 100644
+--- a/src/main/scala/com/softwaremill/realworld/Endpoints.scala
++++ b/src/main/scala/com/softwaremill/realworld/Endpoints.scala
+@@ -2,6 +2,7 @@ package com.softwaremill.realworld
+ 
+ import com.softwaremill.realworld.articles.comments.CommentsServerEndpoints
+ import com.softwaremill.realworld.articles.core.ArticlesServerEndpoints
++import com.softwaremill.realworld.articles.reports.ReportsServerEndpoints
+ import com.softwaremill.realworld.articles.tags.TagsServerEndpoints
+ import com.softwaremill.realworld.users.UsersServerEndpoints
+ import sttp.tapir.swagger.bundle.SwaggerInterpreter
+@@ -11,12 +12,14 @@ import zio.{Task, ZLayer}
+ class Endpoints(
+     articlesEndpoints: ArticlesServerEndpoints,
+     commentsServerEndpoints: CommentsServerEndpoints,
++    reportsServerEndpoints: ReportsServerEndpoints,
+     tagsEndpoints: TagsServerEndpoints,
+     usersServerEndpoints: UsersServerEndpoints
+ ):
+ 
+   val endpoints: List[ZServerEndpoint[Any, Any]] = {
+-    val api = articlesEndpoints.endpoints ++ commentsServerEndpoints.endpoints ++ tagsEndpoints.endpoints ++ usersServerEndpoints.endpoints
++    val api =
++      articlesEndpoints.endpoints ++ commentsServerEndpoints.endpoints ++ reportsServerEndpoints.endpoints ++ tagsEndpoints.endpoints ++ usersServerEndpoints.endpoints
+     val docs = docsEndpoints(api)
+     api ++ docs
+   }
+@@ -26,8 +29,8 @@ class Endpoints(
+ 
+ object Endpoints:
+   val live: ZLayer[
+-    ArticlesServerEndpoints & CommentsServerEndpoints & TagsServerEndpoints & UsersServerEndpoints,
++    ArticlesServerEndpoints & CommentsServerEndpoints & ReportsServerEndpoints & TagsServerEndpoints & UsersServerEndpoints,
+     Nothing,
+     Endpoints
+   ] =
+-    ZLayer.fromFunction(new Endpoints(_, _, _, _))
++    ZLayer.fromFunction(new Endpoints(_, _, _, _, _))
+diff --git a/src/main/scala/com/softwaremill/realworld/Main.scala b/src/main/scala/com/softwaremill/realworld/Main.scala
+index f2860a5..3937d28 100644
+--- a/src/main/scala/com/softwaremill/realworld/Main.scala
++++ b/src/main/scala/com/softwaremill/realworld/Main.scala
+@@ -4,6 +4,8 @@ import com.softwaremill.realworld.articles.comments.api.CommentsEndpoints
+ import com.softwaremill.realworld.articles.comments.{CommentsRepository, CommentsServerEndpoints, CommentsService}
+ import com.softwaremill.realworld.articles.core.api.ArticlesEndpoints
+ import com.softwaremill.realworld.articles.core.{ArticlesRepository, ArticlesServerEndpoints, ArticlesService}
++import com.softwaremill.realworld.articles.reports.api.ReportsEndpoints
++import com.softwaremill.realworld.articles.reports.{ReportsRepository, ReportsServerEndpoints, ReportsService}
+ import com.softwaremill.realworld.articles.tags.api.TagsEndpoints
+ import com.softwaremill.realworld.articles.tags.{TagsRepository, TagsServerEndpoints, TagsService}
+ import com.softwaremill.realworld.auth.AuthService
+@@ -79,6 +81,10 @@ object Main extends ZIOAppDefault:
+         CommentsServerEndpoints.live,
+         CommentsService.live,
+         CommentsRepository.live,
++        ReportsEndpoints.live,
++        ReportsServerEndpoints.live,
++        ReportsService.live,
++        ReportsRepository.live,
+         BaseEndpoints.live,
+         TagsEndpoints.live,
+         TagsServerEndpoints.live,
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesRepository.scala b/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesRepository.scala
+index e1f8bf5..d8d94c4 100644
+--- a/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesRepository.scala
++++ b/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesRepository.scala
+@@ -16,6 +16,7 @@ import scala.util.chaining.*
+ 
+ case class ArticleFavoriteRow(profileId: Int, articleId: Int)
+ case class ArticleTagRow(tag: String, articleId: Int)
++case class ArticleReportRow(reportId: Int, articleId: Int)
+ case class ArticleRow(
+     articleId: Int,
+     slug: String,
+@@ -53,6 +54,7 @@ class ArticlesRepository(quill: Quill.Sqlite[SnakeCase]):
+   private inline def queryComment = quote(querySchema[CommentRow](entity = "comments_articles"))
+   private inline def queryFavoriteArticle = quote(querySchema[ArticleFavoriteRow](entity = "favorites_articles"))
+   private inline def queryFollower = quote(querySchema[FollowerRow](entity = "followers"))
++  private inline def queryReport = quote(querySchema[ArticleReportRow](entity = "reports_articles"))
+   private inline def queryProfile = quote(querySchema[ProfileRow](entity = "users"))
+   private inline def queryTagArticle = quote(querySchema[ArticleTagRow](entity = "tags_articles"))
+   private inline def queryUser = quote(querySchema[UserRow](entity = "users"))
+@@ -175,12 +177,14 @@ class ArticlesRepository(quill: Quill.Sqlite[SnakeCase]):
+     val deleteComments: DynamicDelete[CommentRow] = queryComment.dynamic.filter(_.articleId == lift(articleId)).delete
+     val deleteFavorites: DynamicDelete[ArticleFavoriteRow] = queryFavoriteArticle.dynamic.filter(_.articleId == lift(articleId)).delete
+     val deleteTags: DynamicDelete[ArticleTagRow] = queryTagArticle.dynamic.filter(_.articleId == lift(articleId)).delete
++    val deleteReports: DynamicDelete[ArticleReportRow] = queryReport.dynamic.filter(_.articleId == lift(articleId)).delete
+     val deleteArticle: DynamicDelete[ArticleRow] = queryArticle.dynamic.filter(_.articleId == lift(articleId)).delete
+ 
+     transaction {
+       run(deleteComments)
+         .flatMap(_ => run(deleteFavorites))
+         .flatMap(_ => run(deleteTags))
++        .flatMap(_ => run(deleteReports))
+         .flatMap(_ => run(deleteArticle))
+     }
+   }
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/reports/Report.scala b/src/main/scala/com/softwaremill/realworld/articles/reports/Report.scala
+new file mode 100644
+index 0000000..4555f56
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/reports/Report.scala
+@@ -0,0 +1,29 @@
++package com.softwaremill.realworld.articles.reports
++
++import com.softwaremill.realworld.common.NoneAsNullOptionEncoder.*
++import sttp.tapir.Schema.annotations.encodedName
++import sttp.tapir.{Schema, SchemaType}
++import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder, jsonField}
++
++import java.time.Instant
++
++case class ReportId(value: Int) extends AnyVal
++
++/** The reporter is deliberately not part of this class, so that article authors don't learn who reported them. */
++case class Report(
++    id: ReportId,
++    @jsonField("article_slug") @encodedName("article_slug") articleSlug: String,
++    reason: ReportReason,
++    comment: Option[String],
++    @jsonField("created_at") @encodedName("created_at") createdAt: Instant,
++    @jsonField("resolved_at") @encodedName("resolved_at") resolvedAt: Option[Instant]
++)
++
++object Report:
++  given reportEncoder: JsonEncoder[Report] = DeriveJsonEncoder.gen
++  given reportDecoder: JsonDecoder[Report] = DeriveJsonDecoder.gen
++
++object ReportId:
++  given reportIdEncoder: JsonEncoder[ReportId] = JsonEncoder[Int].contramap((r: ReportId) => r.value)
++  given reportIdDecoder: JsonDecoder[ReportId] = JsonDecoder[Int].map(id => ReportId(id))
++  given reportIdSchema: Schema[ReportId] = Schema(SchemaType.SInteger())
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/reports/ReportReason.scala b/src/main/scala/com/softwaremill/realworld/articles/reports/ReportReason.scala
+new file mode 100644
+index 0000000..12466da
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/reports/ReportReason.scala
+@@ -0,0 +1,18 @@
++package com.softwaremill.realworld.articles.reports
++
++import sttp.tapir.{Schema, Validator}
++import zio.json.{JsonDecoder, JsonEncoder}
++
++enum ReportReason(val value: String):
++  case Spam extends ReportReason("spam")
++  case Abuse extends ReportReason("abuse")
++  case Other extends ReportReason("other")
++
++object ReportReason:
++  def fromString(value: String): Either[String, ReportReason] =
++    values.find(_.value == value).toRight(s"Unknown report reason: $value, expected one of: ${values.map(_.value).mkString(", ")}")
++
++  given reportReasonEncoder: JsonEncoder[ReportReason] = JsonEncoder[String].contramap(_.value)
++  given reportReasonDecoder: JsonDecoder[ReportReason] = JsonDecoder[String].mapOrFail(fromString)
++  given reportReasonSchema: Schema[ReportReason] =
++    Schema.string[ReportReason].validate(Validator.enumeration(values.toList, reason => Some(reason.value)))
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/reports/ReportsRepository.scala b/src/main/scala/com/softwaremill/realworld/articles/reports/ReportsRepository.scala
+new file mode 100644
+index 0000000..e253e7a
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/reports/ReportsRepository.scala
+@@ -0,0 +1,89 @@
++package com.softwaremill.realworld.articles.reports
++
++import io.getquill.*
++import io.getquill.jdbczio.*
++import zio.{Task, ZIO, ZLayer}
++
++import java.time.Instant
++
++case class ReportRow(
++    reportId: Int,
++    articleId: Int,
++    reporterId: Int,
++    reason: String,
++    comment: Option[String],
++    createdAt: Instant,
++    resolvedAt: Option[Instant]
++)
++case class ReportedArticleRow(articleId: Int, slug: String, authorId: Int)
++case class ReportWithArticle(reportRow: ReportRow, articleRow: ReportedArticleRow)
++
++class ReportsRepository(quill: Quill.Sqlite[SnakeCase]):
++  import quill.*
++
++  private inline def queryReport = quote(querySchema[ReportRow](entity = "reports_articles"))
++  private inline def queryArticle = quote(querySchema[ReportedArticleRow](entity = "articles"))
++
++  def addReport(articleId: Int, reporterId: Int, reason: ReportReason, comment: Option[String]): Task[Int] = {
++    val now = Instant.now()
++    run {
++      queryReport
++        .insert(
++          _.articleId -> lift(articleId),
++          _.reporterId -> lift(reporterId),
++          _.reason -> lift(reason.value),
++          _.comment -> lift(comment),
++          _.createdAt -> lift(now)
++        )
++        .returningGenerated(_.reportId)
++    }
++  }
++
++  /** Returns the report together with the id of the author of the reported article. */
++  def findReport(reportId: ReportId): Task[Option[(Report, Int)]] =
++    run(
++      for {
++        r <- queryReport if r.reportId == lift(reportId.value)
++        a <- queryArticle.join(a => a.articleId == r.articleId)
++      } yield ReportWithArticle(r, a)
++    )
++      .map(_.headOption)
++      .flatMap(rowOpt => ZIO.foreach(rowOpt)(row => report(row).map(_ -> row.articleRow.authorId)))
++
++  def findOpenReportsByArticleAuthor(authorId: Int): Task[List[Report]] =
++    run(
++      (for {
++        r <- queryReport if r.resolvedAt.isEmpty
++        a <- queryArticle.join(a => a.articleId == r.articleId) if a.authorId == lift(authorId)
++      } yield ReportWithArticle(r, a)).sortBy(_.reportRow.reportId)
++    )
++      .flatMap(rows => ZIO.foreach(rows)(report))
++
++  /** Has no effect on a report that is already resolved, so that the original resolution time is kept. */
++  def resolveReport(reportId: ReportId): Task[Long] = {
++    val now = Instant.now()
++    run(
++      queryReport
++        .filter(r => r.reportId == lift(reportId.value) && r.resolvedAt.isEmpty)
++        .update(_.resolvedAt -> lift(Option(now)))
++    )
++  }
++
++  private def report(row: ReportWithArticle): Task[Report] =
++    ZIO
++      .fromEither(ReportReason.fromString(row.reportRow.reason))
++      .mapError(new IllegalStateException(_))
++      .map(reason =>
++        Report(
++          id = ReportId(row.reportRow.reportId),
++          articleSlug = row.articleRow.slug,
++          reason = reason,
++          comment = row.reportRow.comment,
++          createdAt = row.reportRow.createdAt,
++          resolvedAt = row.reportRow.resolvedAt
++        )
++      )
++
++object ReportsRepository:
++  val live: ZLayer[Quill.Sqlite[SnakeCase], Nothing, ReportsRepository] =
++    ZLayer.fromFunction(new ReportsRepository(_))
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/reports/ReportsServerEndpoints.scala b/src/main/scala/com/softwaremill/realworld/articles/reports/ReportsServerEndpoints.scala
+new file mode 100644
+index 0000000..a33c2ca
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/reports/ReportsServerEndpoints.scala
+@@ -0,0 +1,51 @@
++package com.softwaremill.realworld.articles.reports
++
++import com.softwaremill.realworld.articles.reports.api.*
++import com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings
++import sttp.tapir.ztapir.*
++import zio.ZLayer
++
++import scala.util.chaining.*
++
++class ReportsServerEndpoints(reportsService: ReportsService, reportsEndpoints: ReportsEndpoints):
++
++  val addReportServerEndpoint: ZServerEndpoint[Any, Any] = reportsEndpoints.addReportEndpoint
++    .serverLogic(session =>
++      case (slug, ReportCreateRequest(report)) =>
++        reportsService
++          .addReport(slug, session.userId, report)
++          .logError
++          .pipe(defaultErrorsMappings)
++          .map(ReportResponse.apply)
++    )
++
++  val listOpenReportsServerEndpoint: ZServerEndpoint[Any, Any] = reportsEndpoints.listOpenReportsEndpoint
++    .serverLogic(session =>
++      _ =>
++        reportsService
++          .listOpenReports(session.userId)
++          .logError
++          .pipe(defaultErrorsMappings)
++          .map(ReportsListResponse.apply)
++    )
++
++  val resolveReportServerEndpoint: ZServerEndpoint[Any, Any] = reportsEndpoints.resolveReportEndpoint
++    .serverLogic(session =>
++      reportId =>
++        reportsService
++          .resolveReport(reportId, session.userId)
++          .logError
++          .pipe(defaultErrorsMappings)
++          .map(ReportResponse.apply)
++    )
++
++  val endpoints: List[ZServerEndpoint[Any, Any]] =
++    List(
++      addReportServerEndpoint,
++      listOpenReportsServerEndpoint,
++      resolveReportServerEndpoint
++    )
++
++object ReportsServerEndpoints:
++  val live: ZLayer[ReportsService & ReportsEndpoints, Nothing, ReportsServerEndpoints] =
++    ZLayer.fromFunction(new ReportsServerEndpoints(_, _))
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/reports/ReportsService.scala b/src/main/scala/com/softwaremill/realworld/articles/reports/ReportsService.scala
+new file mode 100644
+index 0000000..2f0edea
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/reports/ReportsService.scala
+@@ -0,0 +1,42 @@
++package com.softwaremill.realworld.articles.reports
++
++import com.softwaremill.realworld.articles.core.{ArticleSlug, ArticlesRepository}
++import com.softwaremill.realworld.articles.reports.api.ReportCreateData
++import com.softwaremill.realworld.common.Exceptions.{NotFound, Unauthorized}
++import zio.{Task, ZIO, ZLayer}
++
++class ReportsService(
++    reportsRepository: ReportsRepository,
++    articlesRepository: ArticlesRepository
++):
++
++  def addReport(slug: ArticleSlug, userId: Int, data: ReportCreateData): Task[Report] = for {
++    articleId <- articlesRepository
++      .findArticleIdBySlug(slug)
++      .someOrFail(NotFound(s"Article with slug ${slug.value} doesn't exist."))
++    reportId <- reportsRepository.addReport(articleId, userId, data.reason, data.comment)
++    reportWithAuthorId <- findReport(ReportId(reportId))
++    (report, _) = reportWithAuthorId
++    _ <- ZIO.logInfo(s"User with id=$userId successfully reported article with id=$articleId, report id=$reportId")
++  } yield report
++
++  def listOpenReports(userId: Int): Task[List[Report]] =
++    reportsRepository.findOpenReportsByArticleAuthor(userId)
++
++  def resolveReport(reportId: ReportId, userId: Int): Task[Report] = for {
++    reportWithAuthorId <- findReport(reportId)
++    (_, articleAuthorId) = reportWithAuthorId
++    _ <- ZIO
++      .fail(Unauthorized("Can't resolve the report on an article you're not an author of"))
++      .when(userId != articleAuthorId)
++    _ <- reportsRepository.resolveReport(reportId)
++    resolved <- findReport(reportId)
++    _ <- ZIO.logInfo(s"Successfully resolved report with id=${reportId.value}")
++  } yield resolved._1
++
++  private def findReport(reportId: ReportId): Task[(Report, Int)] =
++    reportsRepository.findReport(reportId).someOrFail(NotFound(s"Report with id=${reportId.value} doesn't exist"))
++
++object ReportsService:
++  val live: ZLayer[ReportsRepository & ArticlesRepository, Nothing, ReportsService] =
++    ZLayer.fromFunction(ReportsService(_, _))
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportCreateData.scala b/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportCreateData.scala
+new file mode 100644
+index 0000000..f94400d
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportCreateData.scala
+@@ -0,0 +1,10 @@
++package com.softwaremill.realworld.articles.reports.api
++
++import com.softwaremill.realworld.articles.reports.ReportReason
++import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
++
++case class ReportCreateData(reason: ReportReason, comment: Option[String])
++
++object ReportCreateData:
++  given reportCreateDataEncoder: JsonEncoder[ReportCreateData] = DeriveJsonEncoder.gen
++  given reportCreateDataDecoder: JsonDecoder[ReportCreateData] = DeriveJsonDecoder.gen
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportCreateRequest.scala b/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportCreateRequest.scala
+new file mode 100644
+index 0000000..19c113a
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportCreateRequest.scala
+@@ -0,0 +1,9 @@
++package com.softwaremill.realworld.articles.reports.api
++
++import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
++
++case class ReportCreateRequest(report: ReportCreateData)
++
++object ReportCreateRequest:
++  given reportCreateEncoder: JsonEncoder[ReportCreateRequest] = DeriveJsonEncoder.gen
++  given reportCreateDecoder: JsonDecoder[ReportCreateRequest] = DeriveJsonDecoder.gen
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportResponse.scala b/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportResponse.scala
+new file mode 100644
+index 0000000..486a7bf
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportResponse.scala
+@@ -0,0 +1,10 @@
++package com.softwaremill.realworld.articles.reports.api
++
++import com.softwaremill.realworld.articles.reports.Report
++import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
++
++case class ReportResponse(report: Report)
++
++object ReportResponse:
++  given reportResponseEncoder: JsonEncoder[ReportResponse] = DeriveJsonEncoder.gen
++  given reportResponseDecoder: JsonDecoder[ReportResponse] = DeriveJsonDecoder.gen
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportsEndpoints.scala b/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportsEndpoints.scala
+new file mode 100644
+index 0000000..581e0f7
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportsEndpoints.scala
+@@ -0,0 +1,50 @@
++package com.softwaremill.realworld.articles.reports.api
++
++import com.softwaremill.realworld.articles.core.ArticleSlug
++import com.softwaremill.realworld.articles.reports.{Report, ReportId, ReportReason}
++import com.softwaremill.realworld.common.{BaseEndpoints, ErrorInfo, UserSession}
++import sttp.tapir.generic.auto.*
++import sttp.tapir.json.zio.jsonBody
++import sttp.tapir.ztapir.*
++import zio.ZLayer
++
++import java.time.Instant
++
++class ReportsEndpoints(base: BaseEndpoints):
++
++  val addReportEndpoint
++      : ZPartialServerEndpoint[Any, String, UserSession, (ArticleSlug, ReportCreateRequest), ErrorInfo, ReportResponse, Any] =
++    base.problemSecureEndpoint.post
++      .in("api" / "articles" / path[ArticleSlug]("slug") / "reports")
++      .in(jsonBody[ReportCreateRequest].example(Examples.reportCreateRequest))
++      .out(jsonBody[ReportResponse].example(Examples.reportResponse))
++
++  // not nested under "api/articles", where it would clash with an article with the "reports" slug
++  val listOpenReportsEndpoint: ZPartialServerEndpoint[Any, String, UserSession, Unit, ErrorInfo, ReportsListResponse, Any] =
++    base.problemSecureEndpoint.get
++      .in("api" / "reports")
++      .out(jsonBody[ReportsListResponse].example(Examples.reportsListResponse))
++
++  val resolveReportEndpoint: ZPartialServerEndpoint[Any, String, UserSession, ReportId, ErrorInfo, ReportResponse, Any] =
++    base.problemSecureEndpoint.post
++      .in("api" / "reports" / path[ReportId]("id") / "resolve")
++      .out(jsonBody[ReportResponse].example(Examples.resolvedReportResponse))
++
++  private object Examples:
++    private val report: Report = Report(
++      id = ReportId(1),
++      articleSlug = "how-to-train-your-dragon",
++      reason = ReportReason.Spam,
++      comment = Some("exampleComment"),
++      createdAt = Instant.now(),
++      resolvedAt = None
++    )
++
++    val reportCreateRequest: ReportCreateRequest =
++      ReportCreateRequest(report = ReportCreateData(reason = ReportReason.Spam, comment = Some("exampleComment")))
++    val reportResponse: ReportResponse = ReportResponse(report = report)
++    val resolvedReportResponse: ReportResponse = ReportResponse(report = report.copy(resolvedAt = Some(Instant.now())))
++    val reportsListResponse: ReportsListResponse = ReportsListResponse(reports = List(report))
++
++object ReportsEndpoints:
++  val live: ZLayer[BaseEndpoints, Nothing, ReportsEndpoints] = ZLayer.fromFunction(new ReportsEndpoints(_))
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportsListResponse.scala b/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportsListResponse.scala
+new file mode 100644
+index 0000000..bbb8d5b
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/reports/api/ReportsListResponse.scala
+@@ -0,0 +1,10 @@
++package com.softwaremill.realworld.articles.reports.api
++
++import com.softwaremill.realworld.articles.reports.Report
++import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
++
++case class ReportsListResponse(reports: List[Report])
++
++object ReportsListResponse:
++  given reportsListEncoder: JsonEncoder[ReportsListResponse] = DeriveJsonEncoder.gen[ReportsListResponse]
++  given reportsListDecoder: JsonDecoder[ReportsListResponse] = DeriveJsonDecoder.gen[ReportsListResponse]
+diff --git a/src/main/scala/com/softwaremill/realworld/common/BaseEndpoints.scala b/src/main/scala/com/softwaremill/realworld/common/BaseEndpoints.scala
+index 5611b95..af2db62 100644
+--- a/src/main/scala/com/softwaremill/realworld/common/BaseEndpoints.scala
++++ b/src/main/scala/com/softwaremill/realworld/common/BaseEndpoints.scala
+@@ -20,6 +20,13 @@ class BaseEndpoints(authService: AuthService, usersRepository: UsersRepository):
+     .securityIn(CustomAuthInputs.authBearerOrTokenHeaders[String])
+     .zServerSecurityLogic[Any, UserSession](handleAuth)
+ 
++  /** Same as [[secureEndpoint]], but with errors reported as `application/problem+json`. */
++  val problemSecureEndpoint: ZPartialServerEndpoint[Any, String, UserSession, Unit, ErrorInfo, Unit, Any] = endpoint
++    .attribute(ProblemDetails.attribute, ProblemDetails)
++    .errorOut(ProblemDetails.errorOutputs)
++    .securityIn(CustomAuthInputs.authBearerOrTokenHeaders[String])
++    .zServerSecurityLogic[Any, UserSession](handleAuth)
++
+   val optionallySecureEndpoint: ZPartialServerEndpoint[Any, Option[String], Option[UserSession], Unit, ErrorInfo, Unit, Any] = endpoint
+     .errorOut(defaultErrorOutputs)
+     .securityIn(CustomAuthInputs.authBearerOrTokenHeaders[Option[String]])
+diff --git a/src/main/scala/com/softwaremill/realworld/common/CustomDecodeFailureHandler.scala b/src/main/scala/com/softwaremill/realworld/common/CustomDecodeFailureHandler.scala
+index e6450c6..666a794 100644
+--- a/src/main/scala/com/softwaremill/realworld/common/CustomDecodeFailureHandler.scala
++++ b/src/main/scala/com/softwaremill/realworld/common/CustomDecodeFailureHandler.scala
+@@ -1,6 +1,6 @@
+ package com.softwaremill.realworld.common
+ 
+-import sttp.model.{Header, StatusCode}
++import sttp.model.{Header, HeaderNames, StatusCode}
+ import sttp.monad.MonadError
+ import sttp.monad.syntax.*
+ import sttp.tapir.generic.auto.*
+@@ -21,6 +21,11 @@ class CustomDecodeFailureHandler[F[_]](
+ ) extends DecodeFailureHandler[F]:
+ 
+   override def apply(ctx: DecodeFailureContext)(using MonadError[F]): F[Option[ValuedEndpointOutput[?]]] = {
++    if ctx.endpoint.attribute(ProblemDetails.attribute).isDefined then problemResponse(ctx)
++    else defaultResponse(ctx)
++  }
++
++  private def defaultResponse(ctx: DecodeFailureContext)(using MonadError[F]): F[Option[ValuedEndpointOutput[?]]] = {
+     ctx.failingInput match
+       case EndpointInput.Query(name, _, _, _)    => getErrorResponseForField(name, ctx)
+       case EndpointInput.PathCapture(name, _, _) => getErrorResponseForField(name.getOrElse("?"), ctx)
+@@ -29,6 +34,29 @@ class CustomDecodeFailureHandler[F[_]](
+       case _                                     => defaultHandler(ctx)
+   }
+ 
++  // responds in the same cases and with the same status codes as above, only the body differs
++  private def problemResponse(ctx: DecodeFailureContext)(using MonadError[F]): F[Option[ValuedEndpointOutput[?]]] = {
++    val message = failureMessage(ctx)
++    val field = ctx.failingInput match
++      case EndpointInput.Query(name, _, _, _)    => Some(name)
++      case EndpointInput.PathCapture(name, _, _) => Some(name.getOrElse("?"))
++      case _: EndpointIO.Body[_, _]              => Some("body")
++      case _: EndpointIO.StreamBodyWrapper[_, _] => Some("body")
++      case _                                     => None
++
++    val output = defaultRespond(ctx).map { (status, hs) =>
++      val problem = field match
++        case Some(name) => Problem(StatusCode.UnprocessableEntity, "Validation failed", Some(Map(name -> List(message))))
++        case None       => Problem(status, message)
++      // the Content-Type header of the body replaces the one that comes with the default response
++      ValuedEndpointOutput(
++        statusCode.and(headers).and(ProblemDetails.body),
++        (StatusCode(problem.status), hs.filterNot(_.is(HeaderNames.ContentType)), problem)
++      )
++    }
++    output.unit
++  }
++
+   private def getErrorResponseForField(name: String, ctx: DecodeFailureContext)(using MonadError[F]): F[Option[ValuedEndpointOutput[?]]] = {
+     val output = defaultRespond(ctx) match
+       case Some((_, hs)) =>
+diff --git a/src/main/scala/com/softwaremill/realworld/common/DefectHandler.scala b/src/main/scala/com/softwaremill/realworld/common/DefectHandler.scala
+index 1741d92..8def45f 100644
+--- a/src/main/scala/com/softwaremill/realworld/common/DefectHandler.scala
++++ b/src/main/scala/com/softwaremill/realworld/common/DefectHandler.scala
+@@ -10,4 +10,12 @@ import zio.Task
+ class DefectHandler extends ExceptionHandler[Task]:
+ 
+   override def apply(ctx: ExceptionContext)(implicit monad: MonadError[Task]): Task[Option[ValuedEndpointOutput[?]]] =
+-    monad.unit(Some(ValuedEndpointOutput(statusCode.and(stringBody), (StatusCode.InternalServerError, "Internal server error"))))
++    val message = "Internal server error"
++    val output =
++      if ctx.endpoint.attribute(ProblemDetails.attribute).isDefined then
++        ValuedEndpointOutput(
++          statusCode.and(ProblemDetails.body),
++          (StatusCode.InternalServerError, Problem(StatusCode.InternalServerError, message))
++        )
++      else ValuedEndpointOutput(statusCode.and(stringBody), (StatusCode.InternalServerError, message))
++    monad.unit(Some(output))
+diff --git a/src/main/scala/com/softwaremill/realworld/common/ProblemDetails.scala b/src/main/scala/com/softwaremill/realworld/common/ProblemDetails.scala
+new file mode 100644
+index 0000000..4ef3e0c
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/common/ProblemDetails.scala
+@@ -0,0 +1,58 @@
++package com.softwaremill.realworld.common
++
++import sttp.model.{MediaType, StatusCode}
++import sttp.tapir.json.zio.zioCodec
++import sttp.tapir.ztapir.*
++import sttp.tapir.{AttributeKey, CodecFormat, EndpointIO, EndpointOutput, Schema}
++import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
++
++import scala.reflect.ClassTag
++
++/** Error body as described in RFC 9457. */
++case class Problem(`type`: String, title: String, status: Int, detail: String, errors: Option[Map[String, List[String]]])
++
++object Problem:
++  given problemEncoder: JsonEncoder[Problem] = DeriveJsonEncoder.gen
++  given problemDecoder: JsonDecoder[Problem] = DeriveJsonDecoder.gen
++  given problemSchema: Schema[Problem] = Schema.derived
++
++  def apply(status: StatusCode, detail: String, errors: Option[Map[String, List[String]]] = None): Problem =
++    val title = status match
++      case StatusCode.BadRequest          => "Bad Request"
++      case StatusCode.Unauthorized        => "Unauthorized"
++      case StatusCode.Forbidden           => "Forbidden"
++      case StatusCode.NotFound            => "Not Found"
++      case StatusCode.Conflict            => "Conflict"
++      case StatusCode.UnprocessableEntity => "Unprocessable Content"
++      case StatusCode.InternalServerError => "Internal Server Error"
++      case _                              => "Error"
++    Problem("about:blank", title, status.code, detail, errors)
++
++object ProblemDetails:
++
++  /** Endpoints with this attribute report all errors, including decode failures and defects, as `application/problem+json`. */
++  val attribute: AttributeKey[ProblemDetails.type] = AttributeKey[ProblemDetails.type]
++
++  private case class ProblemJson() extends CodecFormat:
++    override val mediaType: MediaType = MediaType("application", "problem+json")
++
++  val body: EndpointIO.Body[String, Problem] = stringBodyUtf8AnyFormat(zioCodec[Problem].format(ProblemJson()))
++
++  val errorOutputs: EndpointOutput.OneOf[ErrorInfo, ErrorInfo] = oneOf[ErrorInfo](
++    variant[BadRequest](StatusCode.BadRequest, _.error, p => BadRequest(p.detail)),
++    variant[Forbidden](StatusCode.Forbidden, _.error, p => Forbidden(p.detail)),
++    variant[NotFound](StatusCode.NotFound, _.error, p => NotFound(p.detail)),
++    variant[Conflict](StatusCode.Conflict, _.error, p => Conflict(p.detail)),
++    variant[Unauthorized](StatusCode.Unauthorized, _.error, p => Unauthorized(p.detail)),
++    oneOfVariant(
++      statusCode(StatusCode.UnprocessableEntity).and(
++        body.map(p => ValidationFailed(p.errors.getOrElse(Map.empty)))(e =>
++          Problem(StatusCode.UnprocessableEntity, "Validation failed", Some(e.errors))
++        )
++      )
++    ),
++    variant[InternalServerError](StatusCode.InternalServerError, _.error, p => InternalServerError(p.detail))
++  )
++
++  private def variant[E <: ErrorInfo: ClassTag](status: StatusCode, detail: E => String, error: Problem => E) =
++    oneOfVariant(statusCode(status).and(body.map(error)(e => Problem(status, detail(e)))))
+diff --git a/src/test/scala/com/softwaremill/realworld/articles/reports/ReportDbTestSupport.scala b/src/test/scala/com/softwaremill/realworld/articles/reports/ReportDbTestSupport.scala
+new file mode 100644
+index 0000000..5077767
+--- /dev/null
++++ b/src/test/scala/com/softwaremill/realworld/articles/reports/ReportDbTestSupport.scala
+@@ -0,0 +1,42 @@
++package com.softwaremill.realworld.articles.reports
++
++import com.softwaremill.realworld.articles.core.ArticlesRepository
++import com.softwaremill.realworld.users.UsersRepository
++import com.softwaremill.realworld.utils.DbData.*
++import com.softwaremill.realworld.utils.TestUtils.{findArticleIdBySlug, findUserIdByEmail}
++import zio.ZIO
++
++object ReportDbTestSupport:
++
++  def prepareDataForReportCreation =
++    for {
++      articleRepo <- ZIO.service[ArticlesRepository]
++      userRepo <- ZIO.service[UsersRepository]
++      _ <- userRepo.add(exampleUser1)
++      _ <- userRepo.add(exampleUser2)
++      userId2 <- findUserIdByEmail(userRepo, exampleUser2.email)
++      _ <- articleRepo.addArticle(exampleArticle3, userId2)
++    } yield ()
++
++  // reports 1 and 2 are on articles of john, report 3 is on an article of michael
++  def prepareDataWithReports =
++    for {
++      articleRepo <- ZIO.service[ArticlesRepository]
++      userRepo <- ZIO.service[UsersRepository]
++      reportRepo <- ZIO.service[ReportsRepository]
++      _ <- userRepo.add(exampleUser1)
++      _ <- userRepo.add(exampleUser2)
++      _ <- userRepo.add(exampleUser4)
++      userId1 <- findUserIdByEmail(userRepo, exampleUser1.email)
++      userId2 <- findUserIdByEmail(userRepo, exampleUser2.email)
++      userId4 <- findUserIdByEmail(userRepo, exampleUser4.email)
++      _ <- articleRepo.addArticle(exampleArticle3, userId2)
++      _ <- articleRepo.addArticle(exampleArticle4, userId2)
++      _ <- articleRepo.addArticle(exampleArticle6, userId4)
++      articleId3 <- findArticleIdBySlug(articleRepo, exampleArticle3Slug)
++      articleId4 <- findArticleIdBySlug(articleRepo, exampleArticle4Slug)
++      articleId6 <- findArticleIdBySlug(articleRepo, exampleArticle6Slug)
++      _ <- reportRepo.addReport(articleId3, userId1, ReportReason.Spam, Some("Buy cheap dragons"))
++      _ <- reportRepo.addReport(articleId4, userId4, ReportReason.Abuse, None)
++      _ <- reportRepo.addReport(articleId6, userId1, ReportReason.Other, None)
++    } yield ()
+diff --git a/src/test/scala/com/softwaremill/realworld/articles/reports/ReportTestSupport.scala b/src/test/scala/com/softwaremill/realworld/articles/reports/ReportTestSupport.scala
+new file mode 100644
+index 0000000..c0d1197
+--- /dev/null
++++ b/src/test/scala/com/softwaremill/realworld/articles/reports/ReportTestSupport.scala
+@@ -0,0 +1,59 @@
++package com.softwaremill.realworld.articles.reports
++
++import com.softwaremill.realworld.articles.reports.api.*
++import com.softwaremill.realworld.utils.TestUtils.backendStub
++import sttp.client3.ziojson.asJson
++import sttp.client3.{ResponseException, UriContext, basicRequest}
++import sttp.model.Uri
++import zio.ZIO
++
++object ReportTestSupport:
++
++  def callAddReport(
++      authorizationHeader: Map[String, String],
++      uri: Uri,
++      body: String
++  ): ZIO[ReportsServerEndpoints, Throwable, Either[ResponseException[String, String], ReportResponse]] =
++    ZIO
++      .service[ReportsServerEndpoints]
++      .map(_.addReportServerEndpoint)
++      .flatMap { endpoint =>
++        basicRequest
++          .post(uri)
++          .body(body)
++          .headers(authorizationHeader)
++          .response(asJson[ReportResponse])
++          .send(backendStub(endpoint))
++          .map(_.body)
++      }
++
++  def callListOpenReports(
++      authorizationHeader: Map[String, String]
++  ): ZIO[ReportsServerEndpoints, Throwable, Either[ResponseException[String, String], ReportsListResponse]] =
++    ZIO
++      .service[ReportsServerEndpoints]
++      .map(_.listOpenReportsServerEndpoint)
++      .flatMap { endpoint =>
++        basicRequest
++          .get(uri"http://test.com/api/reports")
++          .headers(authorizationHeader)
++          .response(asJson[ReportsListResponse])
++          .send(backendStub(endpoint))
++          .map(_.body)
++      }
++
++  def callResolveReport(
++      authorizationHeader: Map[String, String],
++      uri: Uri
++  ): ZIO[ReportsServerEndpoints, Throwable, Either[ResponseException[String, String], ReportResponse]] =
++    ZIO
++      .service[ReportsServerEndpoints]
++      .map(_.resolveReportServerEndpoint)
++      .flatMap { endpoint =>
++        basicRequest
++          .post(uri)
++          .headers(authorizationHeader)
++          .response(asJson[ReportResponse])
++          .send(backendStub(endpoint))
++          .map(_.body)
++      }
+diff --git a/src/test/scala/com/softwaremill/realworld/articles/reports/ReportsEndpointsSpec.scala b/src/test/scala/com/softwaremill/realworld/articles/reports/ReportsEndpointsSpec.scala
+new file mode 100644
+index 0000000..8fdf718
+--- /dev/null
++++ b/src/test/scala/com/softwaremill/realworld/articles/reports/ReportsEndpointsSpec.scala
+@@ -0,0 +1,200 @@
++package com.softwaremill.realworld.articles.reports
++
++import com.softwaremill.realworld.articles.core.ArticlesRepository
++import com.softwaremill.realworld.articles.reports.ReportDbTestSupport.*
++import com.softwaremill.realworld.articles.reports.ReportTestSupport.*
++import com.softwaremill.realworld.articles.reports.api.ReportsEndpoints
++import com.softwaremill.realworld.auth.AuthService
++import com.softwaremill.realworld.common.{BaseEndpoints, Configuration}
++import com.softwaremill.realworld.users.UsersRepository
++import com.softwaremill.realworld.utils.DbData.*
++import com.softwaremill.realworld.utils.TestUtils.*
++import sttp.client3.{HttpError, Request, UriContext, basicRequest}
++import sttp.model.StatusCode
++import sttp.tapir.ztapir.*
++import zio.ZIO
++import zio.test.Assertion.*
++import zio.test.{ZIOSpecDefault, assert, assertTrue}
++
++object ReportsEndpointsSpec extends ZIOSpecDefault:
++
++  private val reportUri = uri"http://test.com/api/articles/how-to-train-your-dragon-3/reports"
++
++  private val otherReason = """{"report":{"reason":"other"}}"""
++
++  private def callReportEndpoint(
++      endpoint: ReportsServerEndpoints => ZServerEndpoint[Any, Any],
++      request: Request[Either[String, String], Any]
++  ) =
++    ZIO.serviceWithZIO[ReportsServerEndpoints](endpoints => request.send(backendStub(endpoint(endpoints))))
++
++  private def problemError(status: StatusCode, title: String, detail: String) =
++    HttpError(s"""{"type":"about:blank","title":"$title","status":${status.code},"detail":"$detail"}""", status)
++
++  override def spec = suite("report endpoints")(
++    suite("report creation")(
++      test("positive report creation with comment") {
++        for {
++          _ <- prepareDataForReportCreation
++          authHeader <- getValidTokenAuthenticationHeader()
++          result <- callAddReport(authHeader, reportUri, """{"report":{"reason":"spam","comment":"Ads"}}""")
++          report = result.toOption.map(_.report)
++        } yield assertTrue(
++          report.map(_.articleSlug).contains("how-to-train-your-dragon-3"),
++          report.map(_.reason).contains(ReportReason.Spam),
++          report.flatMap(_.comment).contains("Ads"),
++          report.flatMap(_.resolvedAt).isEmpty
++        )
++      },
++      test("positive report creation without comment") {
++        for {
++          _ <- prepareDataForReportCreation
++          authHeader <- getValidBearerAuthorizationHeader()
++          result <- callAddReport(authHeader, reportUri, """{"report":{"reason":"abuse"}}""")
++          report = result.toOption.map(_.report)
++        } yield assertTrue(
++          report.map(_.reason).contains(ReportReason.Abuse),
++          report.exists(_.comment.isEmpty)
++        )
++      },
++      test("negative report creation - unknown reason") {
++        for {
++          _ <- prepareDataForReportCreation
++          authHeader <- getValidTokenAuthenticationHeader()
++          result <- callAddReport(authHeader, reportUri, """{"report":{"reason":"boring"}}""")
++        } yield assert(result)(
++          isLeft(isSubtype[HttpError[String]](hasField("statusCode", _.statusCode, equalTo(StatusCode.UnprocessableEntity))))
++        )
++      },
++      test("negative report creation - article doesn't exist") {
++        for {
++          _ <- prepareDataForReportCreation
++          authHeader <- getValidTokenAuthenticationHeader()
++          result <- callAddReport(authHeader, uri"http://test.com/api/articles/unknown/reports", """{"report":{"reason":"other"}}""")
++        } yield assert(result)(
++          isLeft(equalTo(problemError(StatusCode.NotFound, "Not Found", "Article with slug unknown doesn't exist.")))
++        )
++      }
++    ),
++    suite("response format")(
++      test("use snake_case property names") {
++        for {
++          _ <- prepareDataForReportCreation
++          authHeader <- getValidTokenAuthenticationHeader()
++          response <- callReportEndpoint(_.addReportServerEndpoint, basicRequest.post(reportUri).body(otherReason).headers(authHeader))
++        } yield assert(response.body)(
++          isRight(containsString(""""article_slug":""") && containsString(""""created_at":""") && containsString(""""resolved_at":null"""))
++        )
++      },
++      test("return validation errors as problem details") {
++        for {
++          _ <- prepareDataForReportCreation
++          authHeader <- getValidTokenAuthenticationHeader()
++          response <- callReportEndpoint(_.addReportServerEndpoint, basicRequest.post(reportUri).body("{}").headers(authHeader))
++        } yield assert(response.contentType)(isSome(startsWithString("application/problem+json"))) &&
++          assert(response.body)(isLeft(containsString(""""status":422""") && containsString(""""errors":{"body":""")))
++      },
++      test("return a missing authorization header as problem details") {
++        for {
++          response <- callReportEndpoint(_.listOpenReportsServerEndpoint, basicRequest.get(uri"http://test.com/api/reports"))
++        } yield assert(response.contentType)(isSome(startsWithString("application/problem+json"))) &&
++          assert(response.header("WWW-Authenticate"))(isSome(anything))
++      },
++      test("return unexpected failures as problem details") {
++        for {
++          authHeader <- getValidTokenAuthenticationHeader()
++          _ <- prepareDataForReportCreation
++          brokenEndpoint <- ZIO.serviceWith[ReportsEndpoints](
++            _.listOpenReportsEndpoint.serverLogic(_ => _ => ZIO.die(new RuntimeException("boom")))
++          )
++          response <- basicRequest.get(uri"http://test.com/api/reports").headers(authHeader).send(backendStub(brokenEndpoint))
++        } yield assert(response.contentType)(isSome(startsWithString("application/problem+json"))) &&
++          assert(response.body)(isLeft(containsString(""""status":500""")))
++      }
++    ),
++    suite("listing open reports")(
++      test("return only reports on own articles") {
++        for {
++          _ <- prepareDataWithReports
++          authHeader <- getValidTokenAuthenticationHeader(email = "john@example.com")
++          result <- callListOpenReports(authHeader)
++        } yield assertTrue(
++          result.toOption
++            .map(_.reports.map(r => (r.id.value, r.articleSlug, r.reason)))
++            .contains(
++              List(
++                (1, "how-to-train-your-dragon-3", ReportReason.Spam),
++                (2, "how-to-train-your-dragon-4", ReportReason.Abuse)
++              )
++            )
++        )
++      },
++      test("return empty list for user without reported articles") {
++        for {
++          _ <- prepareDataWithReports
++          authHeader <- getValidTokenAuthenticationHeader()
++          result <- callListOpenReports(authHeader)
++        } yield assertTrue(result.toOption.map(_.reports).contains(Nil))
++      }
++    ),
++    suite("resolving reports")(
++      test("positive resolving removes the report from the open ones") {
++        for {
++          _ <- prepareDataWithReports
++          authHeader <- getValidTokenAuthenticationHeader(email = "john@example.com")
++          uri = uri"http://test.com/api/reports/1/resolve"
++          first <- callResolveReport(authHeader, uri)
++          second <- callResolveReport(authHeader, uri)
++          open <- callListOpenReports(authHeader)
++          firstResolvedAt = first.toOption.flatMap(_.report.resolvedAt)
++        } yield assertTrue(
++          firstResolvedAt.isDefined,
++          second.toOption.flatMap(_.report.resolvedAt) == firstResolvedAt,
++          open.toOption.map(_.reports.map(_.id.value)).contains(List(2))
++        )
++      },
++      test("negative resolving - not author of article") {
++        for {
++          _ <- prepareDataWithReports
++          reporterHeader <- getValidTokenAuthenticationHeader()
++          result <- callResolveReport(reporterHeader, uri"http://test.com/api/reports/1/resolve")
++          authorHeader <- getValidTokenAuthenticationHeader(email = "john@example.com")
++          open <- callListOpenReports(authorHeader)
++        } yield assert(result)(
++          isLeft(
++            equalTo(problemError(StatusCode.Unauthorized, "Unauthorized", "Can't resolve the report on an article you're not an author of"))
++          )
++        ) && assertTrue(open.toOption.map(_.reports.map(_.id.value)).contains(List(1, 2)))
++      },
++      test("negative resolving - report doesn't exist") {
++        for {
++          _ <- prepareDataWithReports
++          authHeader <- getValidTokenAuthenticationHeader()
++          result <- callResolveReport(authHeader, uri"http://test.com/api/reports/100/resolve")
++        } yield assert(result)(
++          isLeft(equalTo(problemError(StatusCode.NotFound, "Not Found", "Report with id=100 doesn't exist")))
++        )
++      }
++    ),
++    test("reported article can still be deleted, together with its reports") {
++      for {
++        _ <- prepareDataWithReports
++        articleRepo <- ZIO.service[ArticlesRepository]
++        articleId <- findArticleIdBySlug(articleRepo, exampleArticle3Slug)
++        _ <- articleRepo.deleteArticle(articleId)
++        authHeader <- getValidTokenAuthenticationHeader(email = "john@example.com")
++        open <- callListOpenReports(authHeader)
++      } yield assertTrue(open.toOption.map(_.reports.map(_.id.value)).contains(List(2)))
++    }
++  ).provide(
++    Configuration.live,
++    AuthService.live,
++    UsersRepository.live,
++    ArticlesRepository.live,
++    ReportsRepository.live,
++    ReportsService.live,
++    ReportsEndpoints.live,
++    ReportsServerEndpoints.live,
++    BaseEndpoints.live,
++    testDbLayerWithEmptyDb
++  )
+diff --git a/src/test/scala/com/softwaremill/realworld/common/AuthorizationSpec.scala b/src/test/scala/com/softwaremill/realworld/common/AuthorizationSpec.scala
+index efed19b..4cfe7fd 100644
+--- a/src/test/scala/com/softwaremill/realworld/common/AuthorizationSpec.scala
++++ b/src/test/scala/com/softwaremill/realworld/common/AuthorizationSpec.scala
+@@ -4,6 +4,8 @@ import com.softwaremill.realworld.articles.comments.api.{CommentResponse, Commen
+ import com.softwaremill.realworld.articles.comments.{CommentsRepository, CommentsServerEndpoints, CommentsService}
+ import com.softwaremill.realworld.articles.core.api.{ArticleResponse, ArticlesEndpoints}
+ import com.softwaremill.realworld.articles.core.{ArticlesRepository, ArticlesServerEndpoints, ArticlesService}
++import com.softwaremill.realworld.articles.reports.api.{ReportResponse, ReportsEndpoints}
++import com.softwaremill.realworld.articles.reports.{ReportsRepository, ReportsServerEndpoints, ReportsService}
+ import com.softwaremill.realworld.auth.AuthService
+ import com.softwaremill.realworld.common.model.auth.*
+ import com.softwaremill.realworld.users.api.{UserResponse, UsersEndpoints}
+@@ -169,6 +171,42 @@ object AuthorizationSpec extends ZIOSpecDefault:
+     )
+   )
+ 
++  val reportTestParameters: List[ReportAuthTestParameters] = List(
++    ReportAuthTestParameters(
++      endpointParam = ReportAuthEndpointParameters.addReport("slug"),
++      headers = Map("Authorization" -> "Token Invalid JWT"),
++      expectedError = "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Invalid token!\"}"
++    ),
++    ReportAuthTestParameters(
++      endpointParam = ReportAuthEndpointParameters.addReport("slug"),
++      headers = Map(),
++      expectedError =
++        "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Invalid value for: header Authorization (missing)\"}"
++    ),
++    ReportAuthTestParameters(
++      endpointParam = ReportAuthEndpointParameters.listOpenReports,
++      headers = Map("Authorization" -> "Token Invalid JWT"),
++      expectedError = "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Invalid token!\"}"
++    ),
++    ReportAuthTestParameters(
++      endpointParam = ReportAuthEndpointParameters.listOpenReports,
++      headers = Map(),
++      expectedError =
++        "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Invalid value for: header Authorization (missing)\"}"
++    ),
++    ReportAuthTestParameters(
++      endpointParam = ReportAuthEndpointParameters.resolveReport(1),
++      headers = Map("Authorization" -> "Token Invalid JWT"),
++      expectedError = "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Invalid token!\"}"
++    ),
++    ReportAuthTestParameters(
++      endpointParam = ReportAuthEndpointParameters.resolveReport(1),
++      headers = Map(),
++      expectedError =
++        "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Invalid value for: header Authorization (missing)\"}"
++    )
++  )
++
+   def userEndpointsAuthorizationTest(testParameters: UserAuthTestParameters): Spec[UsersServerEndpoints, Throwable] = {
+     test(s"User endpoints negative authorization test [expected: ${testParameters.expectedError}]") {
+       assertZIO(
+@@ -214,6 +252,21 @@ object AuthorizationSpec extends ZIOSpecDefault:
+     }
+   }
+ 
++  def reportEndpointsAuthorizationTest(testParameters: ReportAuthTestParameters): Spec[ReportsServerEndpoints, Throwable] = {
++    test(s"Report endpoints negative authorization test [expected: ${testParameters.expectedError}]") {
++      assertZIO(
++        testParameters.endpoint
++          .flatMap { endpoint =>
++            testParameters.request
++              .headers(testParameters.headers)
++              .response(asJson[ReportResponse])
++              .send(backendStub(endpoint))
++              .map(_.body)
++          }
++      )(isLeft(equalTo(HttpError(testParameters.expectedError, sttp.model.StatusCode(401)))))
++    }
++  }
++
+   override def spec = suite("check authorization")(
+     suite("articles endpoints")(
+       articleTestParameters.map(articleEndpointsAuthorizationTest)*
+@@ -223,6 +276,9 @@ object AuthorizationSpec extends ZIOSpecDefault:
+     ),
+     suite("user endpoints")(
+       commentTestParameters.map(commentEndpointsAuthorizationTest)*
++    ),
++    suite("report endpoints")(
++      reportTestParameters.map(reportEndpointsAuthorizationTest)*
+     )
+   ).provide(
+     Configuration.live,
+@@ -239,6 +295,10 @@ object AuthorizationSpec extends ZIOSpecDefault:
+     CommentsService.live,
+     CommentsEndpoints.live,
+     CommentsServerEndpoints.live,
++    ReportsRepository.live,
++    ReportsService.live,
++    ReportsEndpoints.live,
++    ReportsServerEndpoints.live,
+     BaseEndpoints.live,
+     testDbLayer
+   )
+diff --git a/src/test/scala/com/softwaremill/realworld/common/model/auth/ReportAuthTestParameters.scala b/src/test/scala/com/softwaremill/realworld/common/model/auth/ReportAuthTestParameters.scala
+new file mode 100644
+index 0000000..3138edd
+--- /dev/null
++++ b/src/test/scala/com/softwaremill/realworld/common/model/auth/ReportAuthTestParameters.scala
+@@ -0,0 +1,35 @@
++package com.softwaremill.realworld.common.model.auth
++
++import com.softwaremill.realworld.articles.reports.ReportsServerEndpoints
++import sttp.client3.{Request, UriContext, basicRequest}
++import sttp.tapir.ztapir.ZServerEndpoint
++import zio.ZIO
++
++class ReportAuthTestParameters(
++    val endpoint: ZIO[ReportsServerEndpoints, Nothing, ZServerEndpoint[Any, Any]],
++    val request: Request[Either[String, String], Any],
++    val headers: Map[String, String],
++    val expectedError: String
++) {
++  def this(endpointParam: ReportAuthEndpointParameters, headers: Map[String, String], expectedError: String) = {
++    this(endpointParam.endpoint, endpointParam.request, headers, expectedError)
++  }
++}
++
++case class ReportAuthEndpointParameters(
++    endpoint: ZIO[ReportsServerEndpoints, Nothing, ZServerEndpoint[Any, Any]],
++    request: Request[Either[String, String], Any]
++)
++object ReportAuthEndpointParameters:
++  def addReport(slug: String): ReportAuthEndpointParameters = ReportAuthEndpointParameters(
++    endpoint = ZIO.service[ReportsServerEndpoints].map(endpoints => endpoints.addReportServerEndpoint),
++    request = basicRequest.post(uri"http://test.com/api/articles/$slug/reports")
++  )
++  def listOpenReports: ReportAuthEndpointParameters = ReportAuthEndpointParameters(
++    endpoint = ZIO.service[ReportsServerEndpoints].map(endpoints => endpoints.listOpenReportsServerEndpoint),
++    request = basicRequest.get(uri"http://test.com/api/reports")
++  )
++  def resolveReport(reportId: Int): ReportAuthEndpointParameters = ReportAuthEndpointParameters(
++    endpoint = ZIO.service[ReportsServerEndpoints].map(endpoints => endpoints.resolveReportServerEndpoint),
++    request = basicRequest.post(uri"http://test.com/api/reports/$reportId/resolve")
++  )

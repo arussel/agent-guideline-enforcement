@@ -1,0 +1,2 @@
+[r3-problem-json] paths//api/reading-history-entries/get/responses/400/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/reading-history-entries/post/responses/400/content: Rule 3: error response does not declare application/problem+json

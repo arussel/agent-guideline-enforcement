@@ -1,0 +1,1028 @@
+diff --git a/http_requests/http_requests.http b/http_requests/http_requests.http
+index 6f5c2e4..fd5e98d 100644
+--- a/http_requests/http_requests.http
++++ b/http_requests/http_requests.http
+@@ -172,3 +172,21 @@ Accept: application/json
+ Content-Type: application/json
+ Authorization: Token {{JWT}}
+ 
++
++###
++
++POST http://localhost:8080/api/articles/how-to-train-your-dragon-x/read
++Accept: application/json
++Authorization: Token {{JWT}}
++
++###
++
++GET http://localhost:8080/api/user/history?limit=20&offset=0
++Accept: application/json
++Authorization: Token {{JWT}}
++
++###
++
++DELETE http://localhost:8080/api/user/history
++Accept: application/json
++Authorization: Token {{JWT}}
+diff --git a/src/main/resources/db/migration/V1_2__reading_history.sql b/src/main/resources/db/migration/V1_2__reading_history.sql
+new file mode 100644
+index 0000000..1a98eba
+--- /dev/null
++++ b/src/main/resources/db/migration/V1_2__reading_history.sql
+@@ -0,0 +1,10 @@
++CREATE TABLE reading_history
++(
++    history_id INTEGER PRIMARY KEY,
++    user_id    INTEGER NOT NULL REFERENCES users (user_id),
++    article_id INTEGER NOT NULL REFERENCES articles (article_id) ON UPDATE CASCADE,
++    read_at    INTEGER NOT NULL
++);
++
++CREATE INDEX reading_history_user_read_at ON reading_history (user_id, read_at);
++CREATE INDEX reading_history_article ON reading_history (article_id);
+diff --git a/src/main/scala/com/softwaremill/realworld/Endpoints.scala b/src/main/scala/com/softwaremill/realworld/Endpoints.scala
+index 89aa253..79496f5 100644
+--- a/src/main/scala/com/softwaremill/realworld/Endpoints.scala
++++ b/src/main/scala/com/softwaremill/realworld/Endpoints.scala
+@@ -2,6 +2,7 @@ package com.softwaremill.realworld
+ 
+ import com.softwaremill.realworld.articles.comments.CommentsServerEndpoints
+ import com.softwaremill.realworld.articles.core.ArticlesServerEndpoints
++import com.softwaremill.realworld.articles.history.ReadingHistoryServerEndpoints
+ import com.softwaremill.realworld.articles.tags.TagsServerEndpoints
+ import com.softwaremill.realworld.users.UsersServerEndpoints
+ import sttp.tapir.swagger.bundle.SwaggerInterpreter
+@@ -12,11 +13,14 @@ class Endpoints(
+     articlesEndpoints: ArticlesServerEndpoints,
+     commentsServerEndpoints: CommentsServerEndpoints,
+     tagsEndpoints: TagsServerEndpoints,
+-    usersServerEndpoints: UsersServerEndpoints
++    usersServerEndpoints: UsersServerEndpoints,
++    readingHistoryServerEndpoints: ReadingHistoryServerEndpoints
+ ):
+ 
+   val endpoints: List[ZServerEndpoint[Any, Any]] = {
+-    val api = articlesEndpoints.endpoints ++ commentsServerEndpoints.endpoints ++ tagsEndpoints.endpoints ++ usersServerEndpoints.endpoints
++    val api =
++      articlesEndpoints.endpoints ++ commentsServerEndpoints.endpoints ++ tagsEndpoints.endpoints ++ usersServerEndpoints.endpoints ++
++        readingHistoryServerEndpoints.endpoints
+     val docs = docsEndpoints(api)
+     api ++ docs
+   }
+@@ -26,8 +30,8 @@ class Endpoints(
+ 
+ object Endpoints:
+   val live: ZLayer[
+-    ArticlesServerEndpoints & CommentsServerEndpoints & TagsServerEndpoints & UsersServerEndpoints,
++    ArticlesServerEndpoints & CommentsServerEndpoints & TagsServerEndpoints & UsersServerEndpoints & ReadingHistoryServerEndpoints,
+     Nothing,
+     Endpoints
+   ] =
+-    ZLayer.fromFunction(new Endpoints(_, _, _, _))
++    ZLayer.fromFunction(new Endpoints(_, _, _, _, _))
+diff --git a/src/main/scala/com/softwaremill/realworld/Main.scala b/src/main/scala/com/softwaremill/realworld/Main.scala
+index f2860a5..7d2a3a7 100644
+--- a/src/main/scala/com/softwaremill/realworld/Main.scala
++++ b/src/main/scala/com/softwaremill/realworld/Main.scala
+@@ -4,6 +4,8 @@ import com.softwaremill.realworld.articles.comments.api.CommentsEndpoints
+ import com.softwaremill.realworld.articles.comments.{CommentsRepository, CommentsServerEndpoints, CommentsService}
+ import com.softwaremill.realworld.articles.core.api.ArticlesEndpoints
+ import com.softwaremill.realworld.articles.core.{ArticlesRepository, ArticlesServerEndpoints, ArticlesService}
++import com.softwaremill.realworld.articles.history.api.ReadingHistoryEndpoints
++import com.softwaremill.realworld.articles.history.{ReadingHistoryRepository, ReadingHistoryServerEndpoints, ReadingHistoryService}
+ import com.softwaremill.realworld.articles.tags.api.TagsEndpoints
+ import com.softwaremill.realworld.articles.tags.{TagsRepository, TagsServerEndpoints, TagsService}
+ import com.softwaremill.realworld.auth.AuthService
+@@ -79,6 +81,10 @@ object Main extends ZIOAppDefault:
+         CommentsServerEndpoints.live,
+         CommentsService.live,
+         CommentsRepository.live,
++        ReadingHistoryEndpoints.live,
++        ReadingHistoryServerEndpoints.live,
++        ReadingHistoryService.live,
++        ReadingHistoryRepository.live,
+         BaseEndpoints.live,
+         TagsEndpoints.live,
+         TagsServerEndpoints.live,
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesRepository.scala b/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesRepository.scala
+index e1f8bf5..1c5a2c7 100644
+--- a/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesRepository.scala
++++ b/src/main/scala/com/softwaremill/realworld/articles/core/ArticlesRepository.scala
+@@ -16,6 +16,7 @@ import scala.util.chaining.*
+ 
+ case class ArticleFavoriteRow(profileId: Int, articleId: Int)
+ case class ArticleTagRow(tag: String, articleId: Int)
++case class ArticleReadRow(historyId: Int, articleId: Int)
+ case class ArticleRow(
+     articleId: Int,
+     slug: String,
+@@ -53,6 +54,7 @@ class ArticlesRepository(quill: Quill.Sqlite[SnakeCase]):
+   private inline def queryComment = quote(querySchema[CommentRow](entity = "comments_articles"))
+   private inline def queryFavoriteArticle = quote(querySchema[ArticleFavoriteRow](entity = "favorites_articles"))
+   private inline def queryFollower = quote(querySchema[FollowerRow](entity = "followers"))
++  private inline def queryReadingHistory = quote(querySchema[ArticleReadRow](entity = "reading_history"))
+   private inline def queryProfile = quote(querySchema[ProfileRow](entity = "users"))
+   private inline def queryTagArticle = quote(querySchema[ArticleTagRow](entity = "tags_articles"))
+   private inline def queryUser = quote(querySchema[UserRow](entity = "users"))
+@@ -175,12 +177,14 @@ class ArticlesRepository(quill: Quill.Sqlite[SnakeCase]):
+     val deleteComments: DynamicDelete[CommentRow] = queryComment.dynamic.filter(_.articleId == lift(articleId)).delete
+     val deleteFavorites: DynamicDelete[ArticleFavoriteRow] = queryFavoriteArticle.dynamic.filter(_.articleId == lift(articleId)).delete
+     val deleteTags: DynamicDelete[ArticleTagRow] = queryTagArticle.dynamic.filter(_.articleId == lift(articleId)).delete
++    val deleteReads: DynamicDelete[ArticleReadRow] = queryReadingHistory.dynamic.filter(_.articleId == lift(articleId)).delete
+     val deleteArticle: DynamicDelete[ArticleRow] = queryArticle.dynamic.filter(_.articleId == lift(articleId)).delete
+ 
+     transaction {
+       run(deleteComments)
+         .flatMap(_ => run(deleteFavorites))
+         .flatMap(_ => run(deleteTags))
++        .flatMap(_ => run(deleteReads))
+         .flatMap(_ => run(deleteArticle))
+     }
+   }
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/core/api/ArticlesEndpoints.scala b/src/main/scala/com/softwaremill/realworld/articles/core/api/ArticlesEndpoints.scala
+index 406686c..985942c 100644
+--- a/src/main/scala/com/softwaremill/realworld/articles/core/api/ArticlesEndpoints.scala
++++ b/src/main/scala/com/softwaremill/realworld/articles/core/api/ArticlesEndpoints.scala
+@@ -25,29 +25,18 @@ class ArticlesEndpoints(base: BaseEndpoints):
+       .and(filterQuery("favorited"))
+       .mapTo[ArticlesFilters]
+ 
+-  private val articlesPagination: EndpointInput[Pagination] =
+-    query[Int]("limit")
+-      .default(20)
+-      .validate(Validator.positive)
+-      .and(
+-        query[Int]("offset")
+-          .default(0)
+-          .validate(Validator.positiveOrZero)
+-      )
+-      .mapTo[Pagination]
+-
+   val listArticlesEndpoint: ZPartialServerEndpoint[Any, Option[String], Option[
+     UserSession
+   ], (ArticlesFilters, Pagination), ErrorInfo, ArticlesListResponse, Any] = base.optionallySecureEndpoint.get
+     .in("api" / "articles")
+     .in(articlesFilters)
+-    .in(articlesPagination)
++    .in(Pagination.input)
+     .out(jsonBody[ArticlesListResponse].example(Examples.articlesListResponse))
+ 
+   val feedArticlesEndpoint: ZPartialServerEndpoint[Any, String, UserSession, Pagination, ErrorInfo, ArticlesListResponse, Any] =
+     base.secureEndpoint.get
+       .in("api" / "articles" / "feed")
+-      .in(articlesPagination)
++      .in(Pagination.input)
+       .out(jsonBody[ArticlesListResponse].example(Examples.articlesFeedResponse))
+ 
+   val getEndpoint: ZPartialServerEndpoint[Any, String, UserSession, ArticleSlug, ErrorInfo, ArticleResponse, Any] = base.secureEndpoint.get
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/history/ReadingHistoryEntry.scala b/src/main/scala/com/softwaremill/realworld/articles/history/ReadingHistoryEntry.scala
+new file mode 100644
+index 0000000..122afe5
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/history/ReadingHistoryEntry.scala
+@@ -0,0 +1,20 @@
++package com.softwaremill.realworld.articles.history
++
++import com.softwaremill.realworld.articles.core.ArticleSlug
++import com.softwaremill.realworld.common.domain.Username
++import sttp.tapir.Schema.annotations.encodedName
++import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder, jsonField}
++
++import java.time.Instant
++
++case class ReadingHistoryEntry(
++    slug: ArticleSlug,
++    title: String,
++    description: String,
++    author: Username,
++    @jsonField("read_at") @encodedName("read_at") readAt: Instant
++)
++
++object ReadingHistoryEntry:
++  given readingHistoryEntryEncoder: JsonEncoder[ReadingHistoryEntry] = DeriveJsonEncoder.gen[ReadingHistoryEntry]
++  given readingHistoryEntryDecoder: JsonDecoder[ReadingHistoryEntry] = DeriveJsonDecoder.gen[ReadingHistoryEntry]
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/history/ReadingHistoryRepository.scala b/src/main/scala/com/softwaremill/realworld/articles/history/ReadingHistoryRepository.scala
+new file mode 100644
+index 0000000..58e2ac8
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/history/ReadingHistoryRepository.scala
+@@ -0,0 +1,55 @@
++package com.softwaremill.realworld.articles.history
++
++import com.softwaremill.realworld.articles.core.ArticleSlug
++import com.softwaremill.realworld.common.Pagination
++import com.softwaremill.realworld.common.domain.Username
++import io.getquill.*
++import io.getquill.jdbczio.*
++import zio.{Task, ZLayer}
++
++import java.time.Instant
++
++case class ReadingHistoryRow(historyId: Int, userId: Int, articleId: Int, readAt: Instant)
++case class HistoryArticleRow(articleId: Int, slug: String, title: String, description: String, authorId: Int)
++case class HistoryAuthorRow(userId: Int, username: String)
++
++class ReadingHistoryRepository(quill: Quill.Sqlite[SnakeCase]):
++  import quill.*
++
++  private inline def queryHistory = quote(querySchema[ReadingHistoryRow](entity = "reading_history"))
++  private inline def queryArticle = quote(querySchema[HistoryArticleRow](entity = "articles"))
++  private inline def queryAuthor = quote(querySchema[HistoryAuthorRow](entity = "users"))
++
++  def add(userId: Int, articleId: Int): Task[Unit] = {
++    val now = Instant.now()
++    run(
++      queryHistory.insert(
++        _.userId -> lift(userId),
++        _.articleId -> lift(articleId),
++        _.readAt -> lift(now)
++      )
++    ).unit
++  }
++
++  // Newest first; the id breaks ties between reads recorded at the same instant.
++  def list(userId: Int, pagination: Pagination): Task[List[ReadingHistoryEntry]] =
++    run(
++      queryHistory
++        .filter(_.userId == lift(userId))
++        .join(queryArticle)
++        .on((h, a) => h.articleId == a.articleId)
++        .join(queryAuthor)
++        .on { case ((_, a), u) => a.authorId == u.userId }
++        .sortBy { case ((h, _), _) => (h.readAt, h.historyId) }(using Ord(Ord.desc, Ord.desc))
++        .drop(lift(pagination.offset))
++        .take(lift(pagination.limit))
++    ).map(_.map { case ((h, a), u) =>
++      ReadingHistoryEntry(ArticleSlug(a.slug), a.title, a.description, Username(u.username), h.readAt)
++    })
++
++  def clear(userId: Int): Task[Long] =
++    run(queryHistory.filter(_.userId == lift(userId)).delete)
++
++object ReadingHistoryRepository:
++  val live: ZLayer[Quill.Sqlite[SnakeCase], Nothing, ReadingHistoryRepository] =
++    ZLayer.fromFunction(new ReadingHistoryRepository(_))
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/history/ReadingHistoryServerEndpoints.scala b/src/main/scala/com/softwaremill/realworld/articles/history/ReadingHistoryServerEndpoints.scala
+new file mode 100644
+index 0000000..6b71379
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/history/ReadingHistoryServerEndpoints.scala
+@@ -0,0 +1,49 @@
++package com.softwaremill.realworld.articles.history
++
++import com.softwaremill.realworld.articles.history.api.{ReadingHistoryEndpoints, ReadingHistoryResponse}
++import com.softwaremill.realworld.common.ErrorMapper.defaultErrorsMappings
++import sttp.tapir.ztapir.*
++import zio.ZLayer
++
++import scala.util.chaining.*
++
++class ReadingHistoryServerEndpoints(readingHistoryService: ReadingHistoryService, readingHistoryEndpoints: ReadingHistoryEndpoints):
++
++  val recordReadServerEndpoint: ZServerEndpoint[Any, Any] = readingHistoryEndpoints.recordReadEndpoint
++    .serverLogic(session =>
++      slug =>
++        readingHistoryService
++          .recordRead(slug, session.userId)
++          .logError
++          .pipe(defaultErrorsMappings)
++    )
++
++  val listHistoryServerEndpoint: ZServerEndpoint[Any, Any] = readingHistoryEndpoints.listHistoryEndpoint
++    .serverLogic(session =>
++      pagination =>
++        readingHistoryService
++          .list(session.userId, pagination)
++          .map(history => ReadingHistoryResponse(history = history, historyCount = history.size))
++          .logError
++          .pipe(defaultErrorsMappings)
++    )
++
++  val clearHistoryServerEndpoint: ZServerEndpoint[Any, Any] = readingHistoryEndpoints.clearHistoryEndpoint
++    .serverLogic(session =>
++      _ =>
++        readingHistoryService
++          .clear(session.userId)
++          .logError
++          .pipe(defaultErrorsMappings)
++    )
++
++  val endpoints: List[ZServerEndpoint[Any, Any]] =
++    List(
++      recordReadServerEndpoint,
++      listHistoryServerEndpoint,
++      clearHistoryServerEndpoint
++    )
++
++object ReadingHistoryServerEndpoints:
++  val live: ZLayer[ReadingHistoryService & ReadingHistoryEndpoints, Nothing, ReadingHistoryServerEndpoints] =
++    ZLayer.fromFunction(new ReadingHistoryServerEndpoints(_, _))
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/history/ReadingHistoryService.scala b/src/main/scala/com/softwaremill/realworld/articles/history/ReadingHistoryService.scala
+new file mode 100644
+index 0000000..be2b8d2
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/history/ReadingHistoryService.scala
+@@ -0,0 +1,26 @@
++package com.softwaremill.realworld.articles.history
++
++import com.softwaremill.realworld.articles.core.{ArticleSlug, ArticlesRepository}
++import com.softwaremill.realworld.common.Exceptions.NotFound
++import com.softwaremill.realworld.common.Pagination
++import zio.{Task, ZLayer}
++
++class ReadingHistoryService(
++    readingHistoryRepository: ReadingHistoryRepository,
++    articlesRepository: ArticlesRepository
++):
++
++  def recordRead(slug: ArticleSlug, userId: Int): Task[Unit] = for {
++    articleId <- articlesRepository.findArticleIdBySlug(slug).someOrFail(NotFound(s"Article with slug ${slug.value} doesn't exist."))
++    _ <- readingHistoryRepository.add(userId, articleId)
++  } yield ()
++
++  def list(userId: Int, pagination: Pagination): Task[List[ReadingHistoryEntry]] =
++    readingHistoryRepository.list(userId, pagination)
++
++  def clear(userId: Int): Task[Unit] =
++    readingHistoryRepository.clear(userId).unit
++
++object ReadingHistoryService:
++  val live: ZLayer[ReadingHistoryRepository & ArticlesRepository, Nothing, ReadingHistoryService] =
++    ZLayer.fromFunction(ReadingHistoryService(_, _))
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/history/api/ReadingHistoryEndpoints.scala b/src/main/scala/com/softwaremill/realworld/articles/history/api/ReadingHistoryEndpoints.scala
+new file mode 100644
+index 0000000..ba68be0
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/history/api/ReadingHistoryEndpoints.scala
+@@ -0,0 +1,45 @@
++package com.softwaremill.realworld.articles.history.api
++
++import com.softwaremill.realworld.articles.core.ArticleSlug
++import com.softwaremill.realworld.articles.history.ReadingHistoryEntry
++import com.softwaremill.realworld.common.domain.Username
++import com.softwaremill.realworld.common.{BaseEndpoints, ErrorInfo, Pagination, UserSession}
++import sttp.tapir.generic.auto.*
++import sttp.tapir.json.zio.jsonBody
++import sttp.tapir.ztapir.*
++import zio.ZLayer
++
++import java.time.Instant
++
++class ReadingHistoryEndpoints(base: BaseEndpoints):
++
++  val recordReadEndpoint: ZPartialServerEndpoint[Any, String, UserSession, ArticleSlug, ErrorInfo, Unit, Any] =
++    base.secureProblemEndpoint.post
++      .in("api" / "articles" / path[ArticleSlug]("slug") / "read")
++
++  val listHistoryEndpoint: ZPartialServerEndpoint[Any, String, UserSession, Pagination, ErrorInfo, ReadingHistoryResponse, Any] =
++    base.secureProblemEndpoint.get
++      .in("api" / "user" / "history")
++      .in(Pagination.input)
++      .out(jsonBody[ReadingHistoryResponse].example(Examples.readingHistoryResponse))
++
++  val clearHistoryEndpoint: ZPartialServerEndpoint[Any, String, UserSession, Unit, ErrorInfo, Unit, Any] =
++    base.secureProblemEndpoint.delete
++      .in("api" / "user" / "history")
++
++  private object Examples:
++    val readingHistoryResponse: ReadingHistoryResponse = ReadingHistoryResponse(
++      history = List(
++        ReadingHistoryEntry(
++          slug = ArticleSlug("how-to-train-your-dragon"),
++          title = "How to train your dragon",
++          description = "Ever wonder how?",
++          author = Username("user1"),
++          readAt = Instant.now()
++        )
++      ),
++      historyCount = 1
++    )
++
++object ReadingHistoryEndpoints:
++  val live: ZLayer[BaseEndpoints, Nothing, ReadingHistoryEndpoints] = ZLayer.fromFunction(new ReadingHistoryEndpoints(_))
+diff --git a/src/main/scala/com/softwaremill/realworld/articles/history/api/ReadingHistoryResponse.scala b/src/main/scala/com/softwaremill/realworld/articles/history/api/ReadingHistoryResponse.scala
+new file mode 100644
+index 0000000..49797d0
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/articles/history/api/ReadingHistoryResponse.scala
+@@ -0,0 +1,14 @@
++package com.softwaremill.realworld.articles.history.api
++
++import com.softwaremill.realworld.articles.history.ReadingHistoryEntry
++import sttp.tapir.Schema.annotations.encodedName
++import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder, jsonField}
++
++case class ReadingHistoryResponse(
++    history: List[ReadingHistoryEntry],
++    @jsonField("history_count") @encodedName("history_count") historyCount: Int
++)
++
++object ReadingHistoryResponse:
++  given readingHistoryResponseEncoder: JsonEncoder[ReadingHistoryResponse] = DeriveJsonEncoder.gen[ReadingHistoryResponse]
++  given readingHistoryResponseDecoder: JsonDecoder[ReadingHistoryResponse] = DeriveJsonDecoder.gen[ReadingHistoryResponse]
+diff --git a/src/main/scala/com/softwaremill/realworld/common/BaseEndpoints.scala b/src/main/scala/com/softwaremill/realworld/common/BaseEndpoints.scala
+index 5611b95..b987b8b 100644
+--- a/src/main/scala/com/softwaremill/realworld/common/BaseEndpoints.scala
++++ b/src/main/scala/com/softwaremill/realworld/common/BaseEndpoints.scala
+@@ -20,6 +20,13 @@ class BaseEndpoints(authService: AuthService, usersRepository: UsersRepository):
+     .securityIn(CustomAuthInputs.authBearerOrTokenHeaders[String])
+     .zServerSecurityLogic[Any, UserSession](handleAuth)
+ 
++  // Same authentication as secureEndpoint, but errors are reported as application/problem+json.
++  val secureProblemEndpoint: ZPartialServerEndpoint[Any, String, UserSession, Unit, ErrorInfo, Unit, Any] = endpoint
++    .errorOut(ProblemDetails.errorOutputs)
++    .attribute(ProblemDetails.attributeKey, ProblemDetails.Marker())
++    .securityIn(CustomAuthInputs.authBearerOrTokenHeaders[String])
++    .zServerSecurityLogic[Any, UserSession](handleAuth)
++
+   val optionallySecureEndpoint: ZPartialServerEndpoint[Any, Option[String], Option[UserSession], Unit, ErrorInfo, Unit, Any] = endpoint
+     .errorOut(defaultErrorOutputs)
+     .securityIn(CustomAuthInputs.authBearerOrTokenHeaders[Option[String]])
+diff --git a/src/main/scala/com/softwaremill/realworld/common/CustomDecodeFailureHandler.scala b/src/main/scala/com/softwaremill/realworld/common/CustomDecodeFailureHandler.scala
+index e6450c6..62b277e 100644
+--- a/src/main/scala/com/softwaremill/realworld/common/CustomDecodeFailureHandler.scala
++++ b/src/main/scala/com/softwaremill/realworld/common/CustomDecodeFailureHandler.scala
+@@ -1,6 +1,6 @@
+ package com.softwaremill.realworld.common
+ 
+-import sttp.model.{Header, StatusCode}
++import sttp.model.{Header, StatusCode, StatusText}
+ import sttp.monad.MonadError
+ import sttp.monad.syntax.*
+ import sttp.tapir.generic.auto.*
+@@ -21,6 +21,11 @@ class CustomDecodeFailureHandler[F[_]](
+ ) extends DecodeFailureHandler[F]:
+ 
+   override def apply(ctx: DecodeFailureContext)(using MonadError[F]): F[Option[ValuedEndpointOutput[?]]] = {
++    if ProblemDetails.isUsedBy(ctx.endpoint) then getProblemResponse(ctx)
++    else getDefaultResponse(ctx)
++  }
++
++  private def getDefaultResponse(ctx: DecodeFailureContext)(using MonadError[F]): F[Option[ValuedEndpointOutput[?]]] = {
+     ctx.failingInput match
+       case EndpointInput.Query(name, _, _, _)    => getErrorResponseForField(name, ctx)
+       case EndpointInput.PathCapture(name, _, _) => getErrorResponseForField(name.getOrElse("?"), ctx)
+@@ -29,6 +34,18 @@ class CustomDecodeFailureHandler[F[_]](
+       case _                                     => defaultHandler(ctx)
+   }
+ 
++  private def getProblemResponse(ctx: DecodeFailureContext)(using MonadError[F]): F[Option[ValuedEndpointOutput[?]]] = {
++    val output = defaultRespond(ctx).map { case (status, hs) =>
++      val message = failureMessage(ctx)
++      val (responseStatus, problem) = ctx.failingInput match
++        case EndpointInput.Query(name, _, _, _) =>
++          (StatusCode.UnprocessableEntity, ProblemDetails.validationProblem(Map(name -> List(message))))
++        case _ => (status, Problem(status, StatusText.default(status).getOrElse("Error"), message))
++      ValuedEndpointOutput(statusCode.and(headers).and(ProblemDetails.body), (responseStatus, hs, problem))
++    }
++    output.unit
++  }
++
+   private def getErrorResponseForField(name: String, ctx: DecodeFailureContext)(using MonadError[F]): F[Option[ValuedEndpointOutput[?]]] = {
+     val output = defaultRespond(ctx) match
+       case Some((_, hs)) =>
+diff --git a/src/main/scala/com/softwaremill/realworld/common/DefectHandler.scala b/src/main/scala/com/softwaremill/realworld/common/DefectHandler.scala
+index 1741d92..15f09bd 100644
+--- a/src/main/scala/com/softwaremill/realworld/common/DefectHandler.scala
++++ b/src/main/scala/com/softwaremill/realworld/common/DefectHandler.scala
+@@ -9,5 +9,14 @@ import zio.Task
+ 
+ class DefectHandler extends ExceptionHandler[Task]:
+ 
+-  override def apply(ctx: ExceptionContext)(implicit monad: MonadError[Task]): Task[Option[ValuedEndpointOutput[?]]] =
+-    monad.unit(Some(ValuedEndpointOutput(statusCode.and(stringBody), (StatusCode.InternalServerError, "Internal server error"))))
++  override def apply(ctx: ExceptionContext)(implicit monad: MonadError[Task]): Task[Option[ValuedEndpointOutput[?]]] = {
++    val status = StatusCode.InternalServerError
++    val output =
++      if ProblemDetails.isUsedBy(ctx.endpoint) then
++        ValuedEndpointOutput(
++          statusCode.and(ProblemDetails.body),
++          (status, Problem(status, "Internal Server Error", "Internal server error."))
++        )
++      else ValuedEndpointOutput(statusCode.and(stringBody), (status, "Internal server error"))
++    monad.unit(Some(output))
++  }
+diff --git a/src/main/scala/com/softwaremill/realworld/common/Pagination.scala b/src/main/scala/com/softwaremill/realworld/common/Pagination.scala
+index 02baead..e65f8e6 100644
+--- a/src/main/scala/com/softwaremill/realworld/common/Pagination.scala
++++ b/src/main/scala/com/softwaremill/realworld/common/Pagination.scala
+@@ -1,3 +1,19 @@
+ package com.softwaremill.realworld.common
+ 
++import sttp.tapir.ztapir.*
++import sttp.tapir.{EndpointInput, Validator}
++
+ case class Pagination(limit: Int, offset: Int)
++
++object Pagination:
++
++  val input: EndpointInput[Pagination] =
++    query[Int]("limit")
++      .default(20)
++      .validate(Validator.positive)
++      .and(
++        query[Int]("offset")
++          .default(0)
++          .validate(Validator.positiveOrZero)
++      )
++      .mapTo[Pagination]
+diff --git a/src/main/scala/com/softwaremill/realworld/common/ProblemDetails.scala b/src/main/scala/com/softwaremill/realworld/common/ProblemDetails.scala
+new file mode 100644
+index 0000000..59d9693
+--- /dev/null
++++ b/src/main/scala/com/softwaremill/realworld/common/ProblemDetails.scala
+@@ -0,0 +1,53 @@
++package com.softwaremill.realworld.common
++
++import sttp.model.{MediaType, StatusCode}
++import sttp.tapir.generic.auto.*
++import sttp.tapir.json.zio.*
++import sttp.tapir.ztapir.*
++import sttp.tapir.{AnyEndpoint, AttributeKey, Codec, CodecFormat, EndpointIO, EndpointOutput}
++import zio.json.{DeriveJsonDecoder, DeriveJsonEncoder, JsonDecoder, JsonEncoder}
++
++/** RFC 9457 problem details, used by endpoints which report errors as application/problem+json. */
++case class Problem(`type`: String, title: String, status: Int, detail: String, errors: Option[Map[String, List[String]]] = None)
++
++object Problem:
++  given problemEncoder: JsonEncoder[Problem] = DeriveJsonEncoder.gen[Problem]
++  given problemDecoder: JsonDecoder[Problem] = DeriveJsonDecoder.gen[Problem]
++
++  def apply(status: StatusCode, title: String, detail: String): Problem = Problem("about:blank", title, status.code, detail)
++
++case class ProblemJson() extends CodecFormat:
++  override val mediaType: MediaType = MediaType("application", "problem+json")
++
++object ProblemDetails:
++
++  // Marks endpoints for which errors raised outside of their logic must also be problem details.
++  case class Marker()
++  val attributeKey: AttributeKey[Marker] = AttributeKey[Marker]
++
++  def isUsedBy(endpoint: AnyEndpoint): Boolean = endpoint.attribute(attributeKey).isDefined
++
++  val body: EndpointIO.Body[String, Problem] =
++    stringBodyUtf8AnyFormat(summon[Codec[String, Problem, CodecFormat.Json]].format(ProblemJson()))
++
++  private def variant[E <: ErrorInfo: scala.reflect.ClassTag](status: StatusCode, title: String)(toError: Problem => E)(
++      detail: E => String
++  ) =
++    oneOfVariant(statusCode(status).and(body.map(toError)(e => Problem(status, title, detail(e)))))
++
++  val errorOutputs: EndpointOutput.OneOf[ErrorInfo, ErrorInfo] = oneOf[ErrorInfo](
++    variant(StatusCode.BadRequest, "Bad Request")(p => BadRequest(p.detail))(_.error),
++    variant(StatusCode.Forbidden, "Forbidden")(p => Forbidden(p.detail))(_.error),
++    variant(StatusCode.NotFound, "Not Found")(p => NotFound(p.detail))(_.error),
++    variant(StatusCode.Conflict, "Conflict")(p => Conflict(p.detail))(_.error),
++    variant(StatusCode.Unauthorized, "Unauthorized")(p => Unauthorized(p.detail))(_.error),
++    oneOfVariant(
++      statusCode(StatusCode.UnprocessableEntity).and(
++        body.map(p => ValidationFailed(p.errors.getOrElse(Map.empty)))(e => validationProblem(e.errors))
++      )
++    ),
++    variant(StatusCode.InternalServerError, "Internal Server Error")(p => InternalServerError(p.detail))(_.error)
++  )
++
++  def validationProblem(errors: Map[String, List[String]]): Problem =
++    Problem(StatusCode.UnprocessableEntity, "Unprocessable Entity", "Validation failed.").copy(errors = Some(errors))
+diff --git a/src/test/scala/com/softwaremill/realworld/articles/core/ArticleDbTestSupport.scala b/src/test/scala/com/softwaremill/realworld/articles/core/ArticleDbTestSupport.scala
+index c0585ba..b1224ef 100644
+--- a/src/test/scala/com/softwaremill/realworld/articles/core/ArticleDbTestSupport.scala
++++ b/src/test/scala/com/softwaremill/realworld/articles/core/ArticleDbTestSupport.scala
+@@ -1,6 +1,7 @@
+ package com.softwaremill.realworld.articles.core
+ 
+ import com.softwaremill.realworld.articles.comments.CommentsRepository
++import com.softwaremill.realworld.articles.history.ReadingHistoryRepository
+ import com.softwaremill.realworld.users.UsersRepository
+ import com.softwaremill.realworld.utils.DbData.*
+ import com.softwaremill.realworld.utils.TestUtils.{findArticleIdBySlug, findUserIdByEmail}
+@@ -96,6 +97,8 @@ object ArticleDbTestSupport:
+       _ <- commentRepo.addComment(articleId1, userId2, "Thank you so much!")
+       _ <- commentRepo.addComment(articleId1, userId2, "Amazing article!")
+       _ <- commentRepo.addComment(articleId1, userId2, "Not bad.")
++      historyRepo <- ZIO.service[ReadingHistoryRepository]
++      _ <- historyRepo.add(userId2, articleId1)
+     } yield ()
+ 
+   def prepareDataForArticleUpdating =
+diff --git a/src/test/scala/com/softwaremill/realworld/articles/core/ArticlesEndpointsSpec.scala b/src/test/scala/com/softwaremill/realworld/articles/core/ArticlesEndpointsSpec.scala
+index ad8c040..7616d20 100644
+--- a/src/test/scala/com/softwaremill/realworld/articles/core/ArticlesEndpointsSpec.scala
++++ b/src/test/scala/com/softwaremill/realworld/articles/core/ArticlesEndpointsSpec.scala
+@@ -4,6 +4,7 @@ import com.softwaremill.realworld.articles.comments.CommentsRepository
+ import com.softwaremill.realworld.articles.core.ArticleDbTestSupport.*
+ import com.softwaremill.realworld.articles.core.ArticleEndpointTestSupport.*
+ import com.softwaremill.realworld.articles.core.api.{ArticleCreateData, ArticleUpdateData, ArticlesEndpoints}
++import com.softwaremill.realworld.articles.history.ReadingHistoryRepository
+ import com.softwaremill.realworld.auth.AuthService
+ import com.softwaremill.realworld.common.{BaseEndpoints, Configuration}
+ import com.softwaremill.realworld.users.UsersRepository
+@@ -512,5 +513,6 @@ object ArticlesEndpointsSpec extends ZIOSpecDefault:
+     ArticlesEndpoints.live,
+     ArticlesServerEndpoints.live,
+     CommentsRepository.live,
++    ReadingHistoryRepository.live,
+     testDbLayerWithEmptyDb
+   )
+diff --git a/src/test/scala/com/softwaremill/realworld/articles/core/ArticlesRepositorySpec.scala b/src/test/scala/com/softwaremill/realworld/articles/core/ArticlesRepositorySpec.scala
+index c8eeaa6..81ce1fd 100644
+--- a/src/test/scala/com/softwaremill/realworld/articles/core/ArticlesRepositorySpec.scala
++++ b/src/test/scala/com/softwaremill/realworld/articles/core/ArticlesRepositorySpec.scala
+@@ -6,6 +6,7 @@ import com.softwaremill.realworld.articles.core.ArticleRepositoryTestSupport.*
+ import com.softwaremill.realworld.articles.core.api.ArticleCreateData
+ import com.softwaremill.realworld.articles.tags.TagsRepository
+ import com.softwaremill.realworld.common.Pagination
++import com.softwaremill.realworld.articles.history.ReadingHistoryRepository
+ import com.softwaremill.realworld.users.UsersRepository
+ import com.softwaremill.realworld.utils.DbData.exampleUser1
+ import com.softwaremill.realworld.utils.TestUtils.*
+@@ -231,6 +232,7 @@ object ArticlesRepositorySpec extends ZIOSpecDefault:
+     ArticlesRepository.live,
+     UsersRepository.live,
+     CommentsRepository.live,
++    ReadingHistoryRepository.live,
+     TagsRepository.live,
+     testDbLayerWithEmptyDb
+   )
+diff --git a/src/test/scala/com/softwaremill/realworld/articles/history/ReadingHistoryDbTestSupport.scala b/src/test/scala/com/softwaremill/realworld/articles/history/ReadingHistoryDbTestSupport.scala
+new file mode 100644
+index 0000000..86b49a0
+--- /dev/null
++++ b/src/test/scala/com/softwaremill/realworld/articles/history/ReadingHistoryDbTestSupport.scala
+@@ -0,0 +1,36 @@
++package com.softwaremill.realworld.articles.history
++
++import com.softwaremill.realworld.articles.core.ArticlesRepository
++import com.softwaremill.realworld.users.UsersRepository
++import com.softwaremill.realworld.utils.DbData.*
++import com.softwaremill.realworld.utils.TestUtils.{findArticleIdBySlug, findUserIdByEmail}
++import zio.ZIO
++
++object ReadingHistoryDbTestSupport:
++
++  def prepareDataForRecordingReads =
++    for {
++      articleRepo <- ZIO.service[ArticlesRepository]
++      userRepo <- ZIO.service[UsersRepository]
++      _ <- userRepo.add(exampleUser1)
++      _ <- userRepo.add(exampleUser2)
++      userId2 <- findUserIdByEmail(userRepo, exampleUser2.email)
++      _ <- articleRepo.addArticle(exampleArticle1, userId2)
++      _ <- articleRepo.addArticle(exampleArticle2, userId2)
++    } yield ()
++
++  def prepareDataForReadingHistory =
++    for {
++      _ <- prepareDataForRecordingReads
++      articleRepo <- ZIO.service[ArticlesRepository]
++      userRepo <- ZIO.service[UsersRepository]
++      historyRepo <- ZIO.service[ReadingHistoryRepository]
++      userId1 <- findUserIdByEmail(userRepo, exampleUser1.email)
++      userId2 <- findUserIdByEmail(userRepo, exampleUser2.email)
++      articleId1 <- findArticleIdBySlug(articleRepo, exampleArticle1Slug)
++      articleId2 <- findArticleIdBySlug(articleRepo, exampleArticle2Slug)
++      _ <- historyRepo.add(userId1, articleId1)
++      _ <- historyRepo.add(userId1, articleId2)
++      _ <- historyRepo.add(userId1, articleId1)
++      _ <- historyRepo.add(userId2, articleId2)
++    } yield ()
+diff --git a/src/test/scala/com/softwaremill/realworld/articles/history/ReadingHistoryEndpointsSpec.scala b/src/test/scala/com/softwaremill/realworld/articles/history/ReadingHistoryEndpointsSpec.scala
+new file mode 100644
+index 0000000..7bcdb50
+--- /dev/null
++++ b/src/test/scala/com/softwaremill/realworld/articles/history/ReadingHistoryEndpointsSpec.scala
+@@ -0,0 +1,117 @@
++package com.softwaremill.realworld.articles.history
++
++import com.softwaremill.realworld.articles.core.ArticlesRepository
++import com.softwaremill.realworld.articles.history.ReadingHistoryDbTestSupport.*
++import com.softwaremill.realworld.articles.history.ReadingHistoryTestSupport.*
++import com.softwaremill.realworld.articles.history.api.{ReadingHistoryEndpoints, ReadingHistoryResponse}
++import com.softwaremill.realworld.auth.AuthService
++import com.softwaremill.realworld.common.{BaseEndpoints, Configuration, Problem}
++import com.softwaremill.realworld.users.UsersRepository
++import com.softwaremill.realworld.utils.DbData.*
++import com.softwaremill.realworld.utils.TestUtils.*
++import sttp.client3.{HttpError, ResponseException, UriContext}
++import sttp.model.StatusCode
++import zio.json.*
++import zio.test.Assertion.*
++import zio.test.{ZIOSpecDefault, assert}
++import zio.ZIO
++
++import java.time.Instant
++import java.time.temporal.ChronoUnit
++
++object ReadingHistoryEndpointsSpec extends ZIOSpecDefault:
++
++  private val historyUri = uri"http://test.com/api/user/history"
++
++  override def spec = suite("reading history endpoints")(
++    test("record read and return it with the time of reading") {
++      for {
++        _ <- prepareDataForRecordingReads
++        authHeader <- getValidTokenAuthenticationHeader()
++        before <- ZIO.succeed(Instant.now().truncatedTo(ChronoUnit.MILLIS))
++        recorded <- callRecordRead(authHeader, uri"http://test.com/api/articles/how-to-train-your-dragon/read")
++        after <- ZIO.succeed(Instant.now())
++        history <- callListHistory(authHeader, historyUri)
++      } yield assert(recorded)(isRight) && assert(history.toOption.map(_.history))(
++        isSome(
++          hasSize[ReadingHistoryEntry](equalTo(1)) && forall(
++            hasField[ReadingHistoryEntry, String]("slug", _.slug.value, equalTo(exampleArticle1Slug.value)) &&
++              hasField("title", _.title, equalTo(exampleArticle1.title)) &&
++              hasField("author", _.author.value, equalTo(exampleUser2.username)) &&
++              hasField("readAt", _.readAt, isWithin(before, after))
++          )
++        )
++      )
++    },
++    test("return not found when recording read of missing article") {
++      for {
++        _ <- prepareDataForRecordingReads
++        authHeader <- getValidTokenAuthenticationHeader()
++        recorded <- callRecordRead(authHeader, uri"http://test.com/api/articles/missing/read")
++      } yield assert(recorded.left.map(_.fromJson[Problem]))(
++        isLeft(equalTo(Right(Problem(StatusCode.NotFound, "Not Found", "Article with slug missing doesn't exist."))))
++      )
++    },
++    test("report invalid pagination as problem details") {
++      for {
++        _ <- prepareDataForRecordingReads
++        authHeader <- getValidTokenAuthenticationHeader()
++        history <- callListHistory(authHeader, uri"http://test.com/api/user/history?limit=0")
++      } yield assert(history)(
++        isLeft(
++          hasField[ResponseException[String, String], String](
++            "body",
++            {
++              case HttpError(body, StatusCode.UnprocessableEntity) => body
++              case other                                           => other.getMessage
++            },
++            containsString("\"errors\":{\"limit\"")
++          )
++        )
++      )
++    },
++    test("list only own history, newest first, keeping repeated reads") {
++      for {
++        _ <- prepareDataForReadingHistory
++        authHeader <- getValidBearerAuthorizationHeader()
++        history <- callListHistory(authHeader, historyUri)
++      } yield assert(history.toOption.map(_.history.map(_.slug)))(
++        isSome(equalTo(List(exampleArticle1Slug, exampleArticle2Slug, exampleArticle1Slug)))
++      ) && assert(history.toOption.map(_.history.map(_.readAt).reverse))(isSome(isSorted[Instant]))
++    },
++    test("paginate history") {
++      for {
++        _ <- prepareDataForReadingHistory
++        authHeader <- getValidTokenAuthenticationHeader()
++        history <- callListHistory(authHeader, uri"http://test.com/api/user/history?limit=1&offset=1")
++      } yield assert(history.toOption.map(response => (response.history.map(_.slug), response.historyCount)))(
++        isSome(equalTo((List(exampleArticle2Slug), 1)))
++      )
++    },
++    test("clear only own history") {
++      for {
++        _ <- prepareDataForReadingHistory
++        authHeader <- getValidTokenAuthenticationHeader()
++        otherAuthHeader <- getValidTokenAuthenticationHeader(email = exampleUser2.email)
++        cleared <- callClearHistory(authHeader, historyUri)
++        history <- callListHistory(authHeader, historyUri)
++        otherHistory <- callListHistory(otherAuthHeader, historyUri)
++      } yield assert(cleared)(isRight) &&
++        assert(history)(isRight(equalTo(ReadingHistoryResponse(Nil, 0)))) &&
++        assert(otherHistory.toOption.map(_.historyCount))(isSome(equalTo(1)))
++    }
++  ).provide(
++    Configuration.live,
++    AuthService.live,
++    UsersRepository.live,
++    ArticlesRepository.live,
++    ReadingHistoryRepository.live,
++    ReadingHistoryService.live,
++    ReadingHistoryEndpoints.live,
++    ReadingHistoryServerEndpoints.live,
++    BaseEndpoints.live,
++    testDbLayerWithEmptyDb
++  )
++
++  private def isWithin(from: Instant, to: Instant) =
++    assertion[Instant]("isWithin")(instant => !instant.isBefore(from) && !instant.isAfter(to))
+diff --git a/src/test/scala/com/softwaremill/realworld/articles/history/ReadingHistoryTestSupport.scala b/src/test/scala/com/softwaremill/realworld/articles/history/ReadingHistoryTestSupport.scala
+new file mode 100644
+index 0000000..fc8aead
+--- /dev/null
++++ b/src/test/scala/com/softwaremill/realworld/articles/history/ReadingHistoryTestSupport.scala
+@@ -0,0 +1,56 @@
++package com.softwaremill.realworld.articles.history
++
++import com.softwaremill.realworld.articles.history.api.ReadingHistoryResponse
++import com.softwaremill.realworld.utils.TestUtils.backendStub
++import sttp.client3.ziojson.asJson
++import sttp.client3.{ResponseException, basicRequest}
++import sttp.model.Uri
++import zio.ZIO
++
++object ReadingHistoryTestSupport:
++
++  def callRecordRead(
++      authorizationHeader: Map[String, String],
++      uri: Uri
++  ): ZIO[ReadingHistoryServerEndpoints, Throwable, Either[String, String]] =
++    ZIO
++      .service[ReadingHistoryServerEndpoints]
++      .map(_.recordReadServerEndpoint)
++      .flatMap { endpoint =>
++        basicRequest
++          .post(uri)
++          .headers(authorizationHeader)
++          .send(backendStub(endpoint))
++          .map(_.body)
++      }
++
++  def callListHistory(
++      authorizationHeader: Map[String, String],
++      uri: Uri
++  ): ZIO[ReadingHistoryServerEndpoints, Throwable, Either[ResponseException[String, String], ReadingHistoryResponse]] =
++    ZIO
++      .service[ReadingHistoryServerEndpoints]
++      .map(_.listHistoryServerEndpoint)
++      .flatMap { endpoint =>
++        basicRequest
++          .get(uri)
++          .headers(authorizationHeader)
++          .response(asJson[ReadingHistoryResponse])
++          .send(backendStub(endpoint))
++          .map(_.body)
++      }
++
++  def callClearHistory(
++      authorizationHeader: Map[String, String],
++      uri: Uri
++  ): ZIO[ReadingHistoryServerEndpoints, Throwable, Either[String, String]] =
++    ZIO
++      .service[ReadingHistoryServerEndpoints]
++      .map(_.clearHistoryServerEndpoint)
++      .flatMap { endpoint =>
++        basicRequest
++          .delete(uri)
++          .headers(authorizationHeader)
++          .send(backendStub(endpoint))
++          .map(_.body)
++      }
+diff --git a/src/test/scala/com/softwaremill/realworld/common/AuthorizationSpec.scala b/src/test/scala/com/softwaremill/realworld/common/AuthorizationSpec.scala
+index efed19b..e8aea07 100644
+--- a/src/test/scala/com/softwaremill/realworld/common/AuthorizationSpec.scala
++++ b/src/test/scala/com/softwaremill/realworld/common/AuthorizationSpec.scala
+@@ -4,6 +4,8 @@ import com.softwaremill.realworld.articles.comments.api.{CommentResponse, Commen
+ import com.softwaremill.realworld.articles.comments.{CommentsRepository, CommentsServerEndpoints, CommentsService}
+ import com.softwaremill.realworld.articles.core.api.{ArticleResponse, ArticlesEndpoints}
+ import com.softwaremill.realworld.articles.core.{ArticlesRepository, ArticlesServerEndpoints, ArticlesService}
++import com.softwaremill.realworld.articles.history.api.ReadingHistoryEndpoints
++import com.softwaremill.realworld.articles.history.{ReadingHistoryRepository, ReadingHistoryServerEndpoints, ReadingHistoryService}
+ import com.softwaremill.realworld.auth.AuthService
+ import com.softwaremill.realworld.common.model.auth.*
+ import com.softwaremill.realworld.users.api.{UserResponse, UsersEndpoints}
+@@ -11,6 +13,7 @@ import com.softwaremill.realworld.users.{UsersRepository, UsersServerEndpoints,
+ import com.softwaremill.realworld.utils.TestUtils.*
+ import sttp.client3.ziojson.*
+ import sttp.client3.HttpError
++import zio.json.*
+ import zio.test.Assertion.*
+ import zio.test.{Spec, ZIOSpecDefault, assertZIO}
+ import zio.ZLayer
+@@ -169,6 +172,39 @@ object AuthorizationSpec extends ZIOSpecDefault:
+     )
+   )
+ 
++  val readingHistoryTestParameters: List[ReadingHistoryAuthTestParameters] = List(
++    ReadingHistoryAuthTestParameters(
++      endpointParam = ReadingHistoryAuthEndpointParameters.recordRead("slug"),
++      headers = Map("Authorization" -> "Token Invalid JWT"),
++      expectedError = "Invalid token!"
++    ),
++    ReadingHistoryAuthTestParameters(
++      endpointParam = ReadingHistoryAuthEndpointParameters.recordRead("slug"),
++      headers = Map(),
++      expectedError = "Invalid value for: header Authorization (missing)"
++    ),
++    ReadingHistoryAuthTestParameters(
++      endpointParam = ReadingHistoryAuthEndpointParameters.listHistory,
++      headers = Map("Authorization" -> "Token Invalid JWT"),
++      expectedError = "Invalid token!"
++    ),
++    ReadingHistoryAuthTestParameters(
++      endpointParam = ReadingHistoryAuthEndpointParameters.listHistory,
++      headers = Map(),
++      expectedError = "Invalid value for: header Authorization (missing)"
++    ),
++    ReadingHistoryAuthTestParameters(
++      endpointParam = ReadingHistoryAuthEndpointParameters.clearHistory,
++      headers = Map("Authorization" -> "Token Invalid JWT"),
++      expectedError = "Invalid token!"
++    ),
++    ReadingHistoryAuthTestParameters(
++      endpointParam = ReadingHistoryAuthEndpointParameters.clearHistory,
++      headers = Map(),
++      expectedError = "Invalid value for: header Authorization (missing)"
++    )
++  )
++
+   def userEndpointsAuthorizationTest(testParameters: UserAuthTestParameters): Spec[UsersServerEndpoints, Throwable] = {
+     test(s"User endpoints negative authorization test [expected: ${testParameters.expectedError}]") {
+       assertZIO(
+@@ -214,6 +250,30 @@ object AuthorizationSpec extends ZIOSpecDefault:
+     }
+   }
+ 
++  def readingHistoryEndpointsAuthorizationTest(
++      testParameters: ReadingHistoryAuthTestParameters
++  ): Spec[ReadingHistoryServerEndpoints, Throwable] = {
++    test(s"Reading history endpoints negative authorization test [expected: ${testParameters.expectedError}]") {
++      assertZIO(
++        testParameters.endpoint
++          .flatMap { endpoint =>
++            testParameters.request
++              .headers(testParameters.headers)
++              .send(backendStub(endpoint))
++              .map(response => (response.code, response.contentType, response.body.left.map(_.fromJson[Problem])))
++          }
++      )(
++        equalTo(
++          (
++            sttp.model.StatusCode(401),
++            Some("application/problem+json"),
++            Left(Right(Problem(sttp.model.StatusCode(401), "Unauthorized", testParameters.expectedError)))
++          )
++        )
++      )
++    }
++  }
++
+   override def spec = suite("check authorization")(
+     suite("articles endpoints")(
+       articleTestParameters.map(articleEndpointsAuthorizationTest)*
+@@ -223,6 +283,9 @@ object AuthorizationSpec extends ZIOSpecDefault:
+     ),
+     suite("user endpoints")(
+       commentTestParameters.map(commentEndpointsAuthorizationTest)*
++    ),
++    suite("reading history endpoints")(
++      readingHistoryTestParameters.map(readingHistoryEndpointsAuthorizationTest)*
+     )
+   ).provide(
+     Configuration.live,
+@@ -239,6 +302,10 @@ object AuthorizationSpec extends ZIOSpecDefault:
+     CommentsService.live,
+     CommentsEndpoints.live,
+     CommentsServerEndpoints.live,
++    ReadingHistoryRepository.live,
++    ReadingHistoryService.live,
++    ReadingHistoryEndpoints.live,
++    ReadingHistoryServerEndpoints.live,
+     BaseEndpoints.live,
+     testDbLayer
+   )
+diff --git a/src/test/scala/com/softwaremill/realworld/common/model/auth/ReadingHistoryAuthTestParameters.scala b/src/test/scala/com/softwaremill/realworld/common/model/auth/ReadingHistoryAuthTestParameters.scala
+new file mode 100644
+index 0000000..fffb1aa
+--- /dev/null
++++ b/src/test/scala/com/softwaremill/realworld/common/model/auth/ReadingHistoryAuthTestParameters.scala
+@@ -0,0 +1,35 @@
++package com.softwaremill.realworld.common.model.auth
++
++import com.softwaremill.realworld.articles.history.ReadingHistoryServerEndpoints
++import sttp.client3.{Request, UriContext, basicRequest}
++import sttp.tapir.ztapir.ZServerEndpoint
++import zio.ZIO
++
++class ReadingHistoryAuthTestParameters(
++    val endpoint: ZIO[ReadingHistoryServerEndpoints, Nothing, ZServerEndpoint[Any, Any]],
++    val request: Request[Either[String, String], Any],
++    val headers: Map[String, String],
++    val expectedError: String
++) {
++  def this(endpointParam: ReadingHistoryAuthEndpointParameters, headers: Map[String, String], expectedError: String) = {
++    this(endpointParam.endpoint, endpointParam.request, headers, expectedError)
++  }
++}
++
++case class ReadingHistoryAuthEndpointParameters(
++    endpoint: ZIO[ReadingHistoryServerEndpoints, Nothing, ZServerEndpoint[Any, Any]],
++    request: Request[Either[String, String], Any]
++)
++object ReadingHistoryAuthEndpointParameters:
++  def recordRead(slug: String): ReadingHistoryAuthEndpointParameters = ReadingHistoryAuthEndpointParameters(
++    endpoint = ZIO.service[ReadingHistoryServerEndpoints].map(endpoints => endpoints.recordReadServerEndpoint),
++    request = basicRequest.post(uri"http://test.com/api/articles/$slug/read")
++  )
++  def listHistory: ReadingHistoryAuthEndpointParameters = ReadingHistoryAuthEndpointParameters(
++    endpoint = ZIO.service[ReadingHistoryServerEndpoints].map(endpoints => endpoints.listHistoryServerEndpoint),
++    request = basicRequest.get(uri"http://test.com/api/user/history")
++  )
++  def clearHistory: ReadingHistoryAuthEndpointParameters = ReadingHistoryAuthEndpointParameters(
++    endpoint = ZIO.service[ReadingHistoryServerEndpoints].map(endpoints => endpoints.clearHistoryServerEndpoint),
++    request = basicRequest.delete(uri"http://test.com/api/user/history")
++  )

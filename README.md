@@ -1,6 +1,6 @@
 # Nothing, CLAUDE.md, a skill, a subagent or a linter: comparing ways to tell a coding agent what you want
 
-**Status: runs in progress, results to follow.**
+**Status: all 54 runs are done and scored. Run `python3 scripts/summary.py` for the results table.**
 
 ## The question
 

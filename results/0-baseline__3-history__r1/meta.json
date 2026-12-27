@@ -1,0 +1,47 @@
+{
+  "session_id": "a3fb77cc-b01b-419e-91c1-5720c4879e38",
+  "cost_usd": 0.6050354000000001,
+  "num_turns": 12,
+  "duration_ms": 157749,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 93379,
+    "cache_read_input_tokens": 607834,
+    "output_tokens": 17070,
+    "output_tokens_details": {
+      "thinking_tokens": 2489
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 93379,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 597,
+        "cache_read_input_tokens": 107200,
+        "cache_creation_input_tokens": 745,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 745
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "is_error": false,
+  "skills_used": [],
+  "subagents_used": [],
+  "tool_counts": {
+    "Bash": 9,
+    "Read": 2
+  }
+}

@@ -1,0 +1,23 @@
+[r3-problem-json] paths//api/articles/{slug}/history/post/responses/400/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/articles/{slug}/history/post/responses/401/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/articles/{slug}/history/post/responses/403/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/articles/{slug}/history/post/responses/404/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/articles/{slug}/history/post/responses/409/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/articles/{slug}/history/post/responses/422/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/articles/{slug}/history/post/responses/500/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/get/responses/400/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/get/responses/401/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/get/responses/403/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/get/responses/404/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/get/responses/409/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/get/responses/422/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/get/responses/500/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/delete/responses/400/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/delete/responses/401/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/delete/responses/403/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/delete/responses/404/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/delete/responses/409/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/delete/responses/422/content: Rule 3: error response does not declare application/problem+json
+[r3-problem-json] paths//api/user/history/delete/responses/500/content: Rule 3: error response does not declare application/problem+json
+[r1-snake-case-properties] components/schemas/HistoryEntry/properties/readAt: Rule 1: property 'readAt' is not snake_case
+[r1-snake-case-properties] components/schemas/HistoryListResponse/properties/historyCount: Rule 1: property 'historyCount' is not snake_case
